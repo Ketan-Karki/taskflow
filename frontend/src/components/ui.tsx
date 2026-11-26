@@ -1,4 +1,4 @@
-import { CircleAlert, RotateCw, type LucideIcon } from "lucide-react";
+import { CalendarDays, CircleAlert, RotateCw, type LucideIcon } from "lucide-react";
 import {
   forwardRef,
   useId,
@@ -13,11 +13,12 @@ import { PRIORITY_LABELS, STATUS_LABELS, type TaskPriority, type TaskStatus } fr
 
 /* ---- Button ------------------------------------------------------------------ */
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "plain" | "destructive";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
-  size?: "md" | "sm";
+  size?: "md" | "sm" | "lg";
+  block?: boolean;
   loading?: boolean;
   icon?: LucideIcon;
 }
@@ -25,6 +26,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export function Button({
   variant = "secondary",
   size = "md",
+  block,
   loading,
   icon: Icon,
   children,
@@ -32,14 +34,15 @@ export function Button({
   className = "",
   ...rest
 }: ButtonProps) {
+  const sizeClass = size === "md" ? "" : `btn-${size}`;
   return (
     <button
-      className={`btn btn-${variant} ${size === "sm" ? "btn-sm" : ""} ${className}`}
+      className={`btn btn-${variant} ${sizeClass} ${block ? "btn-block" : ""} ${className}`}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...rest}
     >
-      {loading ? <span className="spinner spinner-sm" aria-hidden /> : Icon && <Icon size={16} />}
+      {loading ? <span className="spinner spinner-sm" aria-hidden /> : Icon && <Icon size={15} strokeWidth={2} />}
       {children}
     </button>
   );
@@ -51,22 +54,24 @@ interface FieldProps {
   label: string;
   error?: string;
   help?: string;
+  /** Align the label with the top of a multi-line control in grouped forms. */
+  top?: boolean;
   /** Receives the control id, its description id, and the label id (for custom controls). */
   children: (id: string, describedBy: string | undefined, labelId: string) => ReactNode;
 }
 
-export function Field({ label, error, help, children }: FieldProps) {
+export function Field({ label, error, help, top, children }: FieldProps) {
   const id = useId();
   const describedBy = error ? `${id}-error` : help ? `${id}-help` : undefined;
   return (
-    <div className="field">
+    <div className={`field ${top ? "top" : ""}`}>
       <label className="field-label" htmlFor={id} id={`${id}-label`}>
         {label}
       </label>
       {children(id, describedBy, `${id}-label`)}
       {error ? (
         <span className="field-error" id={`${id}-error`}>
-          <CircleAlert size={12} /> {error}
+          <CircleAlert size={11} /> {error}
         </span>
       ) : (
         help && (
@@ -93,23 +98,41 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
   ),
 );
 
+/* ---- Status, priority, people ------------------------------------------------ */
 
-/* ---- Badges & avatars -------------------------------------------------------- */
+export function StatusDot({ status }: { status: TaskStatus }) {
+  return <span className={`status-dot status-dot-${status}`} aria-hidden />;
+}
 
-export function StatusBadge({ status }: { status: TaskStatus }) {
+export function StatusLabel({ status }: { status: TaskStatus }) {
   return (
-    <span className={`badge badge-${status}`}>
-      <span className="badge-dot" aria-hidden />
+    <span className="status">
+      <StatusDot status={status} />
       {STATUS_LABELS[status]}
     </span>
   );
 }
 
-export function PriorityBadge({ priority }: { priority: TaskPriority }) {
-  return <span className={`badge badge-${priority}`}>{PRIORITY_LABELS[priority]}</span>;
+export const PRIORITY_MARKS: Record<TaskPriority, string> = { low: "!", medium: "!!", high: "!!!" };
+
+/** Reminders-style priority: !, !!, !!! (with a readable label for assistive tech). */
+export function Priority({ priority, withLabel = false }: { priority: TaskPriority; withLabel?: boolean }) {
+  return (
+    <span className="row" style={{ gap: 6 }}>
+      <span
+        className={`priority priority-${priority}`}
+        role="img"
+        aria-label={`${PRIORITY_LABELS[priority]} priority`}
+        title={`${PRIORITY_LABELS[priority]} priority`}
+      >
+        {PRIORITY_MARKS[priority]}
+      </span>
+      {withLabel && <span>{PRIORITY_LABELS[priority]}</span>}
+    </span>
+  );
 }
 
-export function Avatar({ name, size = "md" }: { name: string; size?: "md" | "sm" }) {
+export function Avatar({ name, size = "md" }: { name: string; size?: "md" | "sm" | "lg" }) {
   const initials = name
     .split(/\s+/)
     .filter(Boolean)
@@ -117,9 +140,48 @@ export function Avatar({ name, size = "md" }: { name: string; size?: "md" | "sm"
     .map((part) => part[0]?.toUpperCase())
     .join("");
   return (
-    <span className={`avatar ${size === "sm" ? "avatar-sm" : ""}`} title={name} aria-hidden>
+    <span className={`avatar ${size === "md" ? "" : `avatar-${size}`}`} title={name} aria-hidden>
       {initials}
     </span>
+  );
+}
+
+export function DueDate({ date, overdue, icon = true }: { date: string | null; overdue?: boolean; icon?: boolean }) {
+  if (!date) return <span className="due tertiary">No date</span>;
+  return (
+    <span className={`due ${overdue ? "overdue" : ""}`} title={overdue ? `Overdue, due ${formatDate(date)}` : formatDate(date)}>
+      {icon && <CalendarDays size={12} aria-hidden />}
+      {relativeDay(date)}
+    </span>
+  );
+}
+
+export function ProgressRing({ value, size = 22, stroke = 3 }: { value: number; size?: number; stroke?: number }) {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const pct = Math.max(0, Math.min(1, value));
+  return (
+    <svg
+      className={`ring ${pct >= 1 ? "done" : ""}`}
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      role="img"
+      aria-label={`${Math.round(pct * 100)}% complete`}
+    >
+      <circle className="ring-track" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} />
+      <circle
+        className="ring-value"
+        cx={size / 2}
+        cy={size / 2}
+        r={r}
+        fill="none"
+        strokeWidth={stroke}
+        strokeLinecap="round"
+        strokeDasharray={c}
+        strokeDashoffset={c * (1 - pct)}
+      />
+    </svg>
   );
 }
 
@@ -156,11 +218,9 @@ export function EmptyState({
 }) {
   return (
     <div className="state">
-      <Icon size={28} className="state-icon" strokeWidth={1.5} />
-      <div className="title" style={{ color: "var(--ink)" }}>
-        {title}
-      </div>
-      {children && <p style={{ margin: 0, maxWidth: 420 }}>{children}</p>}
+      <Icon size={34} className="state-icon" strokeWidth={1.5} />
+      <h3 className="title3">{title}</h3>
+      {children && <p>{children}</p>}
       {action}
     </div>
   );
@@ -175,11 +235,9 @@ export function errorMessage(error: unknown): string {
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   return (
     <div className="state" role="alert">
-      <CircleAlert size={28} style={{ color: "var(--signal-danger)" }} strokeWidth={1.5} />
-      <div className="title" style={{ color: "var(--ink)" }}>
-        Couldn't load this
-      </div>
-      <p style={{ margin: 0 }}>{errorMessage(error)}</p>
+      <CircleAlert size={34} className="state-icon" strokeWidth={1.5} />
+      <h3 className="title3">This didn't load</h3>
+      <p>{errorMessage(error)}</p>
       {onRetry && (
         <Button icon={RotateCw} onClick={onRetry} size="sm">
           Try again
@@ -191,8 +249,8 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
 
 export function Alert({ children }: { children: ReactNode }) {
   return (
-    <div className="alert alert-danger" role="alert">
-      <CircleAlert size={16} style={{ flex: "none" }} />
+    <div className="alert" role="alert">
+      <CircleAlert size={14} style={{ flex: "none", marginTop: 1 }} />
       <span>{children}</span>
     </div>
   );
@@ -214,14 +272,14 @@ export function Pagination({
   if (pages <= 1) return null;
   return (
     <nav className="pagination" aria-label="Pagination">
-      <span className="caption">
-        Page {page} of {pages} · {total} total
+      <span className="footnote secondary numeric">
+        Page {page} of {pages}, {total} in total
       </span>
       <div className="row">
-        <Button size="sm" variant="ghost" disabled={page <= 1} onClick={() => onChange(page - 1)}>
+        <Button size="sm" disabled={page <= 1} onClick={() => onChange(page - 1)}>
           Previous
         </Button>
-        <Button size="sm" variant="ghost" disabled={page >= pages} onClick={() => onChange(page + 1)}>
+        <Button size="sm" disabled={page >= pages} onClick={() => onChange(page + 1)}>
           Next
         </Button>
       </div>
@@ -231,15 +289,32 @@ export function Pagination({
 
 /* ---- Formatting -------------------------------------------------------------- */
 
+function parseDay(value: string): Date {
+  return value.length === 10 ? new Date(`${value}T00:00:00`) : new Date(value);
+}
+
 export function formatDate(value: string | null | undefined): string {
-  if (!value) return "—";
-  const date = value.length === 10 ? new Date(`${value}T00:00:00`) : new Date(value);
-  return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  if (!value) return "None";
+  return parseDay(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+
+/** "Today", "Tomorrow", "Yesterday", a weekday within the next week, otherwise "12 Dec". */
+export function relativeDay(value: string): string {
+  const date = parseDay(value);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days = Math.round((date.getTime() - today.getTime()) / 86_400_000);
+  if (days === 0) return "Today";
+  if (days === 1) return "Tomorrow";
+  if (days === -1) return "Yesterday";
+  if (days > 1 && days < 7) return date.toLocaleDateString(undefined, { weekday: "long" });
+  const sameYear = date.getFullYear() === today.getFullYear();
+  return date.toLocaleDateString(undefined, { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) });
 }
 
 export function timeAgo(value: string): string {
   const seconds = Math.round((Date.now() - new Date(value).getTime()) / 1000);
-  if (seconds < 60) return "just now";
+  if (seconds < 60) return "Just now";
   const units: [number, string][] = [
     [60 * 60 * 24 * 365, "y"],
     [60 * 60 * 24 * 30, "mo"],
@@ -250,5 +325,5 @@ export function timeAgo(value: string): string {
   for (const [size, label] of units) {
     if (seconds >= size) return `${Math.floor(seconds / size)}${label} ago`;
   }
-  return "just now";
+  return "Just now";
 }

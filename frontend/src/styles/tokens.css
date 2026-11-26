@@ -1,86 +1,126 @@
 /*
- * Design tokens. Night (dark) is the default; Day (light) overrides the
- * theme-dependent values. The active theme is set as data-theme on <html>
- * by a small inline script in index.html (before first paint) and by
- * ThemeProvider afterwards. Brand colours are the same in both themes.
+ * Design tokens modelled on macOS semantic colours and materials.
+ * Light is the base; dark overrides. ThemeProvider (and an inline script in
+ * index.html, before first paint) sets data-theme on <html>.
  */
 :root {
-  color-scheme: dark;
-
-  --bg-canvas: #0c0709;
-  --bg-surface: #161015;
-  --bg-raised: #221822;
-  --bg-raised-hover: #2d202c;
-  --line: #2a1f28;
-  --line-strong: #6e5c66;
-  --overlay: #0c0709cc;
-
-  --ink: #f7eef2;
-  --ink-muted: #a3929b;
-  --ink-subtle: #77666f;
-  --ink-on-brand: #ffffff;
-
-  --burgundy-700: #5a0f2e;
-  --burgundy-500: #8c1d40;
-  --burgundy-400: #a02249;
-  --burgundy-300: #e0718f;
-  --raspberry-500: #a0336b;
-  --orchid-500: #7f3a8f;
-  --plum-500: #5e2a78;
-  --plum-300: #c49ad8;
-
-  --signal-success: #4cc79a;
-  --signal-warning: #f2b84b;
-  --signal-danger: #ff6b6b;
-
-  --font-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "Azeret Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-12: 48px;
-  --space-24: 96px;
-
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-pill: 40px;
-
-  --shadow-glow: 0 0 0 1px #2a1f28, 0 12px 40px -12px #8c1d4066;
-  --focus-ring: 0 0 0 2px #0c0709, 0 0 0 4px #e0718f;
-  --glow-a: #5e2a7833;
-  --glow-b: #8c1d4033;
-}
-
-:root[data-theme="light"] {
   color-scheme: light;
 
-  --bg-canvas: #fbf7f8;
-  --bg-surface: #ffffff;
-  --bg-raised: #f2eaee;
-  --bg-raised-hover: #eadfe5;
-  --line: #e6dbe0;
-  --line-strong: #8f7b86;
-  --overlay: #1d0c1466;
+  /* Surfaces */
+  --bg-window: #f5f5f7; /* sidebar, app background */
+  --bg-content: #ffffff; /* main content area */
+  --bg-elevated: #ffffff; /* cards, popovers, sheets */
+  --bg-grouped: #f5f5f7; /* grouped-form background inside content */
+  --bg-column: rgba(0, 0, 0, 0.03);
 
-  --ink: #1d0c14;
-  --ink-muted: #6e5862;
-  --ink-subtle: #8a7680;
+  /* Text */
+  --label: #1d1d1f;
+  --label-secondary: #6e6e73;
+  --label-tertiary: #a1a1a6;
+  --label-on-accent: #ffffff;
 
-  --burgundy-300: #8c1d40;
-  --plum-300: #6b3388;
+  /* Fills and lines */
+  --fill: rgba(120, 120, 128, 0.12);
+  --fill-hover: rgba(0, 0, 0, 0.05);
+  --fill-pressed: rgba(0, 0, 0, 0.09);
+  --separator: rgba(0, 0, 0, 0.09);
+  --border-control: rgba(0, 0, 0, 0.14);
 
-  --signal-success: #1a7050;
-  --signal-warning: #8a5a00;
-  --signal-danger: #c22f3a;
+  /* System colours */
+  --accent: #007aff;
+  --accent-hover: #0069d9;
+  --accent-soft: rgba(0, 122, 255, 0.12);
+  --red: #ff3b30;
+  --orange: #ff9500;
+  --yellow: #ffcc00;
+  --green: #34c759;
+  --purple: #af52de;
+  --gray: #8e8e93;
+  /* Text-safe variants (4.5:1 on white) for small coloured text */
+  --red-text: #d70015;
+  --orange-text: #c93400;
+  --green-text: #248a3d;
 
-  --shadow-glow: 0 1px 2px #1d0c140f, 0 12px 32px -16px #5e2a7833;
-  --focus-ring: 0 0 0 2px #fbf7f8, 0 0 0 4px #8c1d40;
-  --glow-a: #5e2a781f;
-  --glow-b: #8c1d401a;
+  /* Materials */
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-strong: rgba(255, 255, 255, 0.86);
+  --glass-edge: rgba(255, 255, 255, 0.6);
+  --scrim: rgba(0, 0, 0, 0.18);
+
+  /* Depth */
+  --shadow-card: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-card-hover: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-float: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 12px 32px rgba(0, 0, 0, 0.16);
+  --shadow-control: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 0.5px 1px rgba(0, 0, 0, 0.1);
+  --focus-ring: 0 0 0 3.5px rgba(0, 122, 255, 0.42);
+
+  /* Type: the platform font first, as macOS apps do */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-rounded: ui-rounded, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+
+  /* Spacing (8pt grid with 4pt half-steps) */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+  --s12: 48px;
+
+  /* Radii: concentric, larger containers get larger radii */
+  --r-control: 7px;
+  --r-card: 10px;
+  --r-group: 12px;
+  --r-sheet: 16px;
+  --r-capsule: 999px;
+
+  --sidebar-width: 232px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-window: #252527;
+  --bg-content: #1c1c1e;
+  --bg-elevated: #2c2c2e;
+  --bg-grouped: #232325;
+  --bg-column: rgba(255, 255, 255, 0.035);
+
+  --label: #f5f5f7;
+  --label-secondary: #98989d;
+  --label-tertiary: #6e6e73;
+
+  --fill: rgba(120, 120, 128, 0.24);
+  --fill-hover: rgba(255, 255, 255, 0.06);
+  --fill-pressed: rgba(255, 255, 255, 0.1);
+  --separator: rgba(255, 255, 255, 0.1);
+  --border-control: rgba(255, 255, 255, 0.16);
+
+  --accent: #0a84ff;
+  --accent-hover: #3395ff;
+  --accent-soft: rgba(10, 132, 255, 0.2);
+  --red: #ff453a;
+  --orange: #ff9f0a;
+  --yellow: #ffd60a;
+  --green: #30d158;
+  --purple: #bf5af2;
+  --gray: #98989d;
+  --red-text: #ff6961;
+  --orange-text: #ffb340;
+  --green-text: #30d158;
+
+  --glass: rgba(37, 37, 39, 0.7);
+  --glass-strong: rgba(44, 44, 46, 0.88);
+  --glass-edge: rgba(255, 255, 255, 0.08);
+  --scrim: rgba(0, 0, 0, 0.42);
+
+  --shadow-card: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-card-hover: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-float: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 14px 40px rgba(0, 0, 0, 0.55);
+  --shadow-control: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 0.5px 1px rgba(0, 0, 0, 0.4);
+  --focus-ring: 0 0 0 3.5px rgba(10, 132, 255, 0.5);
 }

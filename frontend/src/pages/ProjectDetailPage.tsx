@@ -1,5 +1,5 @@
-import { ArrowLeft, Columns3, List, ListChecks, Pencil, Plus, Search, Trash2, UserMinus, UserPlus } from "lucide-react";
-import { useState } from "react";
+import { ChevronLeft, Columns3, List, ListChecks, Pencil, Plus, Search, Trash2, UserMinus, UserPlus } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { ApiError } from "@/api/client";
@@ -17,6 +17,7 @@ import {
 } from "@/api/queries";
 import { STATUS_LABELS, type Activity, type Member, type Project, type TaskStatus } from "@/api/types";
 import { useAuth } from "@/auth/AuthContext";
+import { Toolbar } from "@/components/Layout";
 import { ConfirmDialog } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
 import {
@@ -45,16 +46,22 @@ export function ProjectDetailPage() {
   const projectId = Number(useParams().projectId);
   const project = useProject(projectId);
 
-  if (project.isLoading) return <Spinner />;
+  const frame = (body: ReactNode) => (
+    <>
+      <Toolbar />
+      <main className="page">{body}</main>
+    </>
+  );
+  if (project.isLoading) return frame(<Spinner />);
   if (project.isError) {
     const notFound = project.error instanceof ApiError && project.error.status === 404;
-    return notFound ? (
+    return frame(notFound ? (
       <EmptyState icon={Search} title="Project not found" action={<Link to="/projects">Back to projects</Link>}>
         It doesn't exist, or you're not a member of it.
       </EmptyState>
     ) : (
       <ErrorState error={project.error} onRetry={() => project.refetch()} />
-    );
+    ));
   }
   return <ProjectView project={project.data!} />;
 }
@@ -97,48 +104,56 @@ function ProjectView({ project }: { project: Project }) {
 
   return (
     <>
-      <Link to="/projects" className="back-link">
-        <ArrowLeft size={14} /> Projects
-      </Link>
-      <header className="page-header" style={{ marginTop: "var(--space-4)" }}>
-        <div className="stack" style={{ maxWidth: 720 }}>
-          <div className="row row-wrap">
-            <span className="eyebrow">Project · owned by {project.owner.full_name}</span>
-            {project.status === "archived" && <span className="badge">Archived</span>}
+      <Toolbar
+        leading={
+          <Link to="/projects" className="icon-btn" aria-label="All projects">
+            <ChevronLeft size={18} />
+          </Link>
+        }
+        title={project.name}
+      >
+        <div className="segmented hide-sm" role="group" aria-label="View">
+          <button aria-pressed={view === "board"} onClick={() => setView("board")} aria-label="Board view" title="Board">
+            <Columns3 size={15} />
+          </button>
+          <button aria-pressed={view === "list"} onClick={() => setView("list")} aria-label="List view" title="List">
+            <List size={15} />
+          </button>
+        </div>
+        {project.permissions.can_update && (
+          <button className="icon-btn" onClick={() => setModal("edit")} aria-label="Edit project" title="Edit project">
+            <Pencil size={16} />
+          </button>
+        )}
+        {project.permissions.can_delete && (
+          <button className="icon-btn" onClick={() => setModal("delete")} aria-label="Delete project" title="Delete project">
+            <Trash2 size={16} />
+          </button>
+        )}
+        {project.permissions.can_create_tasks && (
+          <Button variant="primary" icon={Plus} onClick={() => setModal("task")} disabled={!members.data}>
+            New task
+          </Button>
+        )}
+      </Toolbar>
+
+      <main className="page">
+        <div className="page-head">
+          <div className="page-head-text">
+            <h1 className="large-title" style={{ color: "var(--accent)" }}>
+              {project.name}
+            </h1>
+            {project.description && <p>{project.description}</p>}
+            <p className="footnote">
+              {project.permissions.can_update ? "You own this project" : `Owned by ${project.owner.full_name}`}
+              {project.status === "archived" && ", archived"}
+            </p>
           </div>
-          <h1 className="heading">{project.name}</h1>
-          {project.description && <p className="lead">{project.description}</p>}
         </div>
-        <div className="row row-wrap">
-          {project.permissions.can_update && (
-            <Button variant="ghost" icon={Pencil} onClick={() => setModal("edit")}>
-              Edit
-            </Button>
-          )}
-          {project.permissions.can_delete && (
-            <Button variant="danger" icon={Trash2} onClick={() => setModal("delete")}>
-              Delete
-            </Button>
-          )}
-          {project.permissions.can_create_tasks && (
-            <Button variant="primary" icon={Plus} onClick={() => setModal("task")} disabled={!members.data}>
-              New task
-            </Button>
-          )}
-        </div>
-      </header>
 
       <div className="detail">
-        <section>
-          <div className="toolbar">
-            <div className="segmented" role="group" aria-label="View">
-              <button aria-pressed={view === "board"} onClick={() => setView("board")}>
-                <Columns3 size={14} /> Board
-              </button>
-              <button aria-pressed={view === "list"} onClick={() => setView("list")}>
-                <List size={14} /> List
-              </button>
-            </div>
+        <section aria-label="Tasks">
+          <div className="filters">
             <TaskFilters
               value={filters}
               onChange={(f) => {
@@ -171,15 +186,19 @@ function ProjectView({ project }: { project: Project }) {
               Break the project into tasks and assign them to members.
             </EmptyState>
           ) : list.length === 0 && filtered ? (
-            <EmptyState icon={Search} title="No tasks match these filters">
-              <Button size="sm" variant="ghost" onClick={() => setFilters(EMPTY_FILTERS)}>
-                Clear filters
-              </Button>
-            </EmptyState>
+            <EmptyState
+              icon={Search}
+              title="No matching tasks"
+              action={
+                <Button size="sm" onClick={() => setFilters(EMPTY_FILTERS)}>
+                  Clear filters
+                </Button>
+              }
+            />
           ) : view === "board" ? (
             <>
               <TaskBoard tasks={list} onMove={onMove} />
-              <p className="caption" style={{ marginTop: "var(--space-3)" }}>
+              <p className="footnote tertiary" style={{ marginTop: 10, paddingLeft: 4 }}>
                 Drag a card to change its status. Only a task's creator or assignee can move it.
               </p>
             </>
@@ -191,11 +210,12 @@ function ProjectView({ project }: { project: Project }) {
           )}
         </section>
 
-        <aside className="stack">
+        <aside className="inspector">
           <MembersPanel project={project} members={members.data} loading={members.isLoading} />
           <ActivityPanel projectId={project.id} />
         </aside>
       </div>
+      </main>
 
       {modal === "task" && members.data && (
         <TaskFormModal
@@ -271,58 +291,64 @@ function MembersPanel({ project, members, loading }: { project: Project; members
   };
 
   return (
-    <section className="card">
-      <div className="row section-title">
-        <h2 className="title">Members</h2>
-        <span className="caption">{members?.length ?? project.member_count}</span>
+    <section aria-labelledby="members-title">
+      <div className="section-header">
+        <h2 id="members-title" className="title3">
+          Members
+        </h2>
+        <span className="footnote secondary">{members?.length ?? project.member_count}</span>
       </div>
-      {loading ? (
-        <Skeleton height={36} count={3} />
-      ) : (
-        <div className="list">
-          {members?.map((m) => (
-            <div key={m.user.id} className="list-item">
-              <Avatar name={m.user.full_name} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="label" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
-                  {m.user.full_name}
-                </div>
-                <div className="caption" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
-                  {m.user.email}
-                </div>
-              </div>
-              {m.is_owner ? (
-                <span className="badge badge-brand">Owner</span>
-              ) : (
-                canManage && (
-                  <button className="icon-btn" aria-label={`Remove ${m.user.full_name}`} onClick={() => setRemoving(m)}>
-                    <UserMinus size={16} />
-                  </button>
-                )
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-      {canManage && (
-        <form onSubmit={submit} className="stack" style={{ gap: "var(--space-2)", marginTop: "var(--space-3)" }} noValidate>
-          <div className="row">
-            <Input
-              type="email"
-              placeholder="teammate@company.com"
-              aria-label="Member email"
-              value={email}
-              invalid={!!error}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <Button type="submit" size="sm" icon={UserPlus} loading={add.isPending} aria-label="Add member">
-              Add
-            </Button>
+      <div className="group">
+        {loading ? (
+          <div className="group-pad stack">
+            <Skeleton height={28} count={3} />
           </div>
-          {error && <Alert>{error}</Alert>}
-          <span className="caption">They need a TaskFlow account first.</span>
-        </form>
-      )}
+        ) : (
+          <div className="list">
+            {members?.map((m) => (
+              <div key={m.user.id} className="list-row has-leading">
+                <Avatar name={m.user.full_name} />
+                <span className="list-row-main">
+                  <span className="truncate">{m.user.full_name}</span>
+                  <span className="footnote secondary truncate">{m.user.email}</span>
+                </span>
+                {m.is_owner ? (
+                  <span className="badge">Owner</span>
+                ) : (
+                  canManage && (
+                    <button
+                      className="icon-btn"
+                      aria-label={`Remove ${m.user.full_name}`}
+                      title="Remove from project"
+                      onClick={() => setRemoving(m)}
+                    >
+                      <UserMinus size={15} />
+                    </button>
+                  )
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+        {canManage && (
+          <form onSubmit={submit} className="stack" style={{ gap: 8, padding: "10px 14px 12px", borderTop: "0.5px solid var(--separator)" }} noValidate>
+            <div className="row">
+              <Input
+                type="email"
+                placeholder="Add by email"
+                aria-label="Email of the person to add"
+                value={email}
+                invalid={!!error}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+              <Button type="submit" icon={UserPlus} loading={add.isPending}>
+                Add
+              </Button>
+            </div>
+            {error ? <Alert>{error}</Alert> : <span className="field-help">They need a TaskFlow account first.</span>}
+          </form>
+        )}
+      </div>
       {removing && (
         <ConfirmDialog
           title="Remove member?"
@@ -375,28 +401,36 @@ function describe(a: Activity): string {
 function ActivityPanel({ projectId }: { projectId: number }) {
   const activity = useActivity(projectId);
   return (
-    <section className="card">
-      <h2 className="title section-title">Activity</h2>
-      {activity.isLoading ? (
-        <Skeleton height={28} count={4} />
-      ) : activity.isError ? (
-        <p className="caption">Couldn't load activity.</p>
-      ) : activity.data!.data.length === 0 ? (
-        <p className="caption">No activity yet.</p>
-      ) : (
-        <ol className="timeline" style={{ listStyle: "none", padding: 0, margin: 0 }}>
-          {activity.data!.data.map((a) => (
-            <li key={a.id} className="timeline-item">
-              <Avatar name={a.actor?.full_name ?? "?"} size="sm" />
-              <div>
-                <span style={{ color: "var(--ink)" }}>{a.actor?.full_name ?? "Someone"}</span>{" "}
-                <span className="muted">{describe(a)}</span>
-                <div className="caption subtle">{timeAgo(a.created_at)}</div>
-              </div>
-            </li>
-          ))}
-        </ol>
-      )}
+    <section aria-labelledby="activity-title">
+      <div className="section-header">
+        <h2 id="activity-title" className="title3">
+          Activity
+        </h2>
+      </div>
+      <div className="group">
+        {activity.isLoading ? (
+          <div className="group-pad stack">
+            <Skeleton height={24} count={4} />
+          </div>
+        ) : activity.isError ? (
+          <p className="group-pad secondary">Activity didn't load.</p>
+        ) : activity.data!.data.length === 0 ? (
+          <p className="group-pad secondary">No activity yet.</p>
+        ) : (
+          <ol className="timeline">
+            {activity.data!.data.map((a) => (
+              <li key={a.id}>
+                <Avatar name={a.actor?.full_name ?? "?"} size="sm" />
+                <div>
+                  <span style={{ fontWeight: 500 }}>{a.actor?.full_name ?? "Someone"}</span>{" "}
+                  <span className="secondary">{describe(a)}</span>
+                  <time dateTime={a.created_at}>{timeAgo(a.created_at)}</time>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
     </section>
   );
 }

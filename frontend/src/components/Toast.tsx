@@ -43,7 +43,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div key={t.id} className={`toast toast-${t.kind}`}>
             {t.kind === "success" ? <CircleCheck size={16} /> : <CircleAlert size={16} />}
             <span className="spacer">{t.message}</span>
-            <button className="icon-btn" style={{ width: 20, height: 20 }} onClick={() => dismiss(t.id)} aria-label="Dismiss">
+            <button className="icon-btn" style={{ width: 20, height: 20, marginLeft: "auto" }} onClick={() => dismiss(t.id)} aria-label="Dismiss">
               <X size={14} />
             </button>
           </div>

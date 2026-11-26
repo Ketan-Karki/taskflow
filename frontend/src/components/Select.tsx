@@ -1,4 +1,4 @@
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronsUpDown } from "lucide-react";
 import type { ReactNode } from "react";
 import {
   Button,
@@ -80,7 +80,7 @@ export function Select({
             )
           }
         </SelectValue>
-        <ChevronDown size={16} aria-hidden className="ui-select-chevron" />
+        <ChevronsUpDown size={13} aria-hidden className="ui-select-chevron" />
       </Button>
       <Popover className="ui-popover" offset={6}>
         <ListBox<SelectOption> className="ui-listbox" items={options.map((o) => ({ ...o, id: toKey(o.value) }))}>
@@ -88,9 +88,10 @@ export function Select({
             <ListBoxItem id={toKey(option.value)} textValue={option.label} className="ui-option">
               {({ isSelected }) => (
                 <>
+                  {/* macOS menus mark the chosen item with a check on the left */}
+                  <span className="ui-option-check">{isSelected && <Check size={13} strokeWidth={2.5} aria-hidden />}</span>
                   {option.icon}
                   <span className="ui-option-label">{option.label}</span>
-                  {isSelected && <Check size={14} aria-hidden className="ui-option-check" />}
                 </>
               )}
             </ListBoxItem>

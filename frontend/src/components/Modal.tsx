@@ -35,7 +35,7 @@ export function Modal({ title, onClose, children, size = "md" }: ModalProps) {
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} className={`modal ${size === "sm" ? "modal-sm" : ""}`} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="modal-head">
-          <h2 id={titleId} className="title">
+          <h2 id={titleId} className="title3">
             {title}
           </h2>
           <button className="icon-btn" onClick={onClose} aria-label="Close" data-close>
@@ -66,14 +66,14 @@ export function ConfirmDialog({
 }) {
   return (
     <Modal title={title} onClose={onClose} size="sm">
-      <p className="muted" style={{ margin: 0 }}>
+      <p className="secondary" style={{ margin: 0 }}>
         {message}
       </p>
       <div className="modal-actions">
-        <Button variant="ghost" onClick={onClose}>
+        <Button variant="secondary" onClick={onClose}>
           Cancel
         </Button>
-        <Button variant="danger" onClick={onConfirm} loading={loading}>
+        <Button variant="destructive" onClick={onConfirm} loading={loading}>
           {confirmLabel}
         </Button>
       </div>

@@ -52,11 +52,12 @@ export function ProjectFormModal({ project, onClose, onSubmit }: Props) {
     <Modal title={project ? "Edit project" : "New project"} onClose={onClose}>
       <form className="form-grid" onSubmit={submit} noValidate>
         {formError && <Alert>{formError}</Alert>}
+        <div className="form-group">
         <Field label="Name" error={formState.errors.name?.message}>
-          {(id, d) => <Input id={id} aria-describedby={d} invalid={!!formState.errors.name} placeholder="Website relaunch" {...register("name")} />}
+          {(id, d) => <Input id={id} aria-describedby={d} invalid={!!formState.errors.name} placeholder="Website relaunch" autoFocus {...register("name")} />}
         </Field>
-        <Field label="Description" error={formState.errors.description?.message} help="Optional">
-          {(id, d) => <Textarea id={id} aria-describedby={d} rows={4} {...register("description")} />}
+        <Field label="Description" error={formState.errors.description?.message} top>
+          {(id, d) => <Textarea id={id} aria-describedby={d} rows={4} placeholder="Optional" {...register("description")} />}
         </Field>
         {project && (
           <Field label="Status">
@@ -80,8 +81,9 @@ export function ProjectFormModal({ project, onClose, onSubmit }: Props) {
             )}
           </Field>
         )}
+        </div>
         <div className="modal-actions">
-          <Button type="button" variant="ghost" onClick={onClose}>
+          <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" loading={formState.isSubmitting}>

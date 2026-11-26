@@ -6,45 +6,23 @@ import { z } from "zod";
 
 import { ApiError } from "@/api/client";
 import { useAuth } from "@/auth/AuthContext";
-import { Wordmark } from "@/components/Layout";
+import { AppIcon } from "@/components/Layout";
 import { Alert, Button, Field, Input, errorMessage } from "@/components/ui";
 import { ThemeSwitcher } from "@/theme/ThemeSwitcher";
 
-const SPECTRUM = ["#5a0f2e", "#8c1d40", "#a0336b", "#7f3a8f", "#5e2a78"];
-
-function AuthShell({ eyebrow, title, lead, children }: { eyebrow: string; title: string; lead: string; children: ReactNode }) {
+function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
-    <div className="auth">
-      <section className="auth-panel">
-        <ThemeSwitcher className="auth-theme" />
-        <div className="auth-form stack" style={{ gap: "var(--space-8)" }}>
-          <Wordmark />
-          <div className="stack" style={{ gap: "var(--space-2)" }}>
-            <span className="eyebrow">{eyebrow}</span>
-            <h1 className="display">{title}</h1>
-            <p className="lead">{lead}</p>
-          </div>
-          {children}
+    <main className="auth">
+      <ThemeSwitcher className="auth-theme" />
+      <div className="auth-card">
+        <div className="auth-head">
+          <AppIcon />
+          <h1 className="title1">{title}</h1>
+          <p>{subtitle}</p>
         </div>
-      </section>
-      <aside className="auth-art" aria-hidden>
-        <div className="auth-art-copy">
-          <p className="lead" style={{ maxWidth: 420 }}>
-            Projects, tasks and the people on them. <span style={{ color: "var(--ink)" }}>Who can do what</span> is
-            decided by policy, not by role.
-          </p>
-        </div>
-        {/* The stacked-panel cascade: steps up and to the right, front to back. */}
-        <div className="cascade">
-          {SPECTRUM.map((color, i) => (
-            <div
-              key={color}
-              style={{ background: color, left: `${12 + i * 14}%`, bottom: `${6 + i * 8}%`, zIndex: 5 - i }}
-            />
-          ))}
-        </div>
-      </aside>
-    </div>
+        {children}
+      </div>
+    </main>
   );
 }
 
@@ -70,30 +48,30 @@ export function LoginPage() {
   });
 
   return (
-    <AuthShell eyebrow="Welcome back" title="Sign in" lead="Pick up where your team left off.">
+    <AuthShell title="Sign in to TaskFlow" subtitle="Projects, tasks and the people working on them.">
       <form className="form-grid" onSubmit={onSubmit} noValidate>
         {formError && <Alert>{formError}</Alert>}
         <Field label="Email" error={formState.errors.email?.message}>
           {(id, d) => (
-            <Input id={id} aria-describedby={d} type="email" autoComplete="email" placeholder="you@company.com"
+            <Input className="input-lg" id={id} aria-describedby={d} type="email" autoComplete="email" placeholder="you@company.com"
               invalid={!!formState.errors.email} {...register("email")} />
           )}
         </Field>
         <Field label="Password" error={formState.errors.password?.message}>
           {(id, d) => (
-            <Input id={id} aria-describedby={d} type="password" autoComplete="current-password"
+            <Input className="input-lg" id={id} aria-describedby={d} type="password" autoComplete="current-password"
               invalid={!!formState.errors.password} {...register("password")} />
           )}
         </Field>
-        <Button type="submit" variant="primary" loading={formState.isSubmitting}>
+        <Button type="submit" variant="primary" size="lg" block loading={formState.isSubmitting}>
           Sign in
         </Button>
-        <p className="caption" style={{ margin: 0 }}>
-          New here? <Link to="/register">Create an account</Link>
-        </p>
-        <p className="caption subtle" style={{ margin: 0 }}>
-          Demo: alice@demo.com / Password123 (also bob@ and carol@)
-        </p>
+        <div className="auth-foot">
+          <span>
+            New to TaskFlow? <Link to="/register">Create an account</Link>
+          </span>
+          <span className="tertiary">Demo accounts: alice@demo.com, bob@demo.com, carol@demo.com, password Password123</span>
+        </div>
       </form>
     </AuthShell>
   );
@@ -138,35 +116,37 @@ export function RegisterPage() {
 
   const e = formState.errors;
   return (
-    <AuthShell eyebrow="Get started" title="Create account" lead="Set up projects and invite your team.">
+    <AuthShell title="Create your account" subtitle="Then make a project and add your team.">
       <form className="form-grid" onSubmit={onSubmit} noValidate>
         {formError && <Alert>{formError}</Alert>}
         <Field label="Full name" error={e.full_name?.message}>
-          {(id, d) => <Input id={id} aria-describedby={d} autoComplete="name" invalid={!!e.full_name} {...register("full_name")} />}
+          {(id, d) => <Input className="input-lg" id={id} aria-describedby={d} autoComplete="name" invalid={!!e.full_name} {...register("full_name")} />}
         </Field>
         <Field label="Email" error={e.email?.message}>
           {(id, d) => (
-            <Input id={id} aria-describedby={d} type="email" autoComplete="email" invalid={!!e.email} {...register("email")} />
+            <Input className="input-lg" id={id} aria-describedby={d} type="email" autoComplete="email" invalid={!!e.email} {...register("email")} />
           )}
         </Field>
         <Field label="Password" error={e.password?.message} help="8+ characters with a letter and a number">
           {(id, d) => (
-            <Input id={id} aria-describedby={d} type="password" autoComplete="new-password" invalid={!!e.password}
+            <Input className="input-lg" id={id} aria-describedby={d} type="password" autoComplete="new-password" invalid={!!e.password}
               {...register("password")} />
           )}
         </Field>
         <Field label="Confirm password" error={e.confirm?.message}>
           {(id, d) => (
-            <Input id={id} aria-describedby={d} type="password" autoComplete="new-password" invalid={!!e.confirm}
+            <Input className="input-lg" id={id} aria-describedby={d} type="password" autoComplete="new-password" invalid={!!e.confirm}
               {...register("confirm")} />
           )}
         </Field>
-        <Button type="submit" variant="primary" loading={formState.isSubmitting}>
+        <Button type="submit" variant="primary" size="lg" block loading={formState.isSubmitting}>
           Create account
         </Button>
-        <p className="caption" style={{ margin: 0 }}>
-          Already have an account? <Link to="/login">Sign in</Link>
-        </p>
+        <div className="auth-foot">
+          <span>
+            Already have an account? <Link to="/login">Sign in</Link>
+          </span>
+        </div>
       </form>
     </AuthShell>
   );

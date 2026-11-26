@@ -1,16 +1,16 @@
 import { useNavigate } from "react-router-dom";
 
 import type { Task } from "@/api/types";
-import { Avatar, PriorityBadge, StatusBadge, formatDate } from "@/components/ui";
+import { Avatar, DueDate, Priority, StatusLabel } from "@/components/ui";
 
 export function TaskTable({ tasks, showProject = false }: { tasks: Task[]; showProject?: boolean }) {
   const navigate = useNavigate();
   return (
-    <div className="table-wrap">
+    <div className="group" style={{ overflowX: "auto" }}>
       <table className="table">
         <thead>
           <tr>
-            <th>Task</th>
+            <th>Title</th>
             {showProject && <th className="hide-sm">Project</th>}
             <th>Status</th>
             <th>Priority</th>
@@ -25,14 +25,15 @@ export function TaskTable({ tasks, showProject = false }: { tasks: Task[]; showP
               onClick={() => navigate(`/tasks/${t.id}`)}
               onKeyDown={(e) => e.key === "Enter" && navigate(`/tasks/${t.id}`)}
               tabIndex={0}
+              aria-label={`Open ${t.title}`}
             >
-              <td>{t.title}</td>
-              {showProject && <td className="hide-sm muted">{t.project_name}</td>}
+              <td style={{ fontWeight: 500 }}>{t.title}</td>
+              {showProject && <td className="hide-sm secondary">{t.project_name}</td>}
               <td>
-                <StatusBadge status={t.status} />
+                <StatusLabel status={t.status} />
               </td>
               <td>
-                <PriorityBadge priority={t.priority} />
+                <Priority priority={t.priority} withLabel />
               </td>
               <td className="hide-sm">
                 {t.assignee ? (
@@ -40,12 +41,11 @@ export function TaskTable({ tasks, showProject = false }: { tasks: Task[]; showP
                     <Avatar name={t.assignee.full_name} size="sm" /> {t.assignee.full_name}
                   </span>
                 ) : (
-                  <span className="subtle">Unassigned</span>
+                  <span className="tertiary">Unassigned</span>
                 )}
               </td>
-              <td className="hide-sm" style={t.is_overdue ? { color: "var(--signal-danger)" } : undefined}>
-                {t.is_overdue ? "Overdue · " : ""}
-                {formatDate(t.due_date)}
+              <td className="hide-sm">
+                <DueDate date={t.due_date} overdue={t.is_overdue} icon={false} />
               </td>
             </tr>
           ))}

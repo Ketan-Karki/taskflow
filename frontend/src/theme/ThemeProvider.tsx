@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 export type ThemePreference = "system" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";
@@ -40,9 +40,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const resolved: ResolvedTheme = preference === "system" ? system : preference;
 
+  const firstPaint = useRef(true);
   useEffect(() => {
-    document.documentElement.dataset.theme = resolved;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolved === "dark" ? "#0c0709" : "#fbf7f8");
+    const root = document.documentElement;
+    // Ease light/dark changes (avoids an abrupt brightness jump), but not on first paint.
+    if (!firstPaint.current && root.dataset.theme !== resolved) {
+      root.classList.add("theme-transition");
+      window.setTimeout(() => root.classList.remove("theme-transition"), 260);
+    }
+    firstPaint.current = false;
+    root.dataset.theme = resolved;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolved === "dark" ? "#1c1c1e" : "#ffffff");
   }, [resolved]);
 
   const setPreference = useCallback((pref: ThemePreference) => {

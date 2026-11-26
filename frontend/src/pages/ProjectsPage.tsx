@@ -1,4 +1,4 @@
-import { FolderKanban, Plus, Search, Users } from "lucide-react";
+import { FolderClosed, Plus, Search, Users } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -7,7 +7,8 @@ import type { ProjectStatus } from "@/api/types";
 import { useToast } from "@/components/Toast";
 import { SearchInput } from "@/components/SearchInput";
 import { Select } from "@/components/Select";
-import { Button, EmptyState, ErrorState, Pagination, Skeleton } from "@/components/ui";
+import { Toolbar } from "@/components/Layout";
+import { Button, EmptyState, ErrorState, Pagination, ProgressRing, Skeleton } from "@/components/ui";
 import { ProjectFormModal } from "@/features/projects/ProjectForm";
 import { useDebounced } from "@/hooks/useDebounced";
 
@@ -26,101 +27,101 @@ export function ProjectsPage() {
 
   return (
     <>
-      <header className="page-header">
-        <div className="stack">
-          <span className="eyebrow">Projects</span>
-          <h1 className="heading">Your projects</h1>
-          <p className="lead">Only projects you're a member of appear here.</p>
-        </div>
+      <Toolbar title="All projects">
         <Button variant="primary" icon={Plus} onClick={() => setCreating(true)}>
           New project
         </Button>
-      </header>
-
-      <div className="toolbar">
-        <SearchInput
-          placeholder="Search projects"
-          value={search}
-          onChange={(v) => {
-            setSearch(v);
-            setPage(1);
-          }}
-        />
-        <Select
-          size="sm"
-          aria-label="Filter by status"
-          value={status}
-          onChange={(v) => {
-            setStatus(v as ProjectStatus | "");
-            setPage(1);
-          }}
-          options={[
-            { value: "", label: "All statuses" },
-            { value: "active", label: "Active" },
-            { value: "archived", label: "Archived" },
-          ]}
-        />
-        {query.isFetching && !query.isLoading && <span className="spinner spinner-sm" aria-label="Updating" />}
-      </div>
-
-      {query.isLoading ? (
-        <div className="grid-cards">
-          <Skeleton height={150} count={6} />
-        </div>
-      ) : query.isError ? (
-        <ErrorState error={query.error} onRetry={() => query.refetch()} />
-      ) : query.data!.data.length === 0 ? (
-        filtered ? (
-          <EmptyState icon={Search} title="No matching projects">
-            Try a different search or clear the status filter.
-          </EmptyState>
-        ) : (
-          <EmptyState
-            icon={FolderKanban}
-            title="No projects yet"
-            action={
-              <Button variant="primary" icon={Plus} onClick={() => setCreating(true)}>
-                Create project
-              </Button>
-            }
-          >
-            Projects hold your tasks and the people working on them.
-          </EmptyState>
-        )
-      ) : (
-        <>
-          <div className="grid-cards">
-            {query.data!.data.map((p) => {
-              const pct = p.task_counts.total ? Math.round((p.task_counts.completed / p.task_counts.total) * 100) : 0;
-              return (
-                <Link key={p.id} to={`/projects/${p.id}`} className="card card-link stack" style={{ gap: "var(--space-3)" }}>
-                  <div className="row">
-                    <span className="title" style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {p.name}
-                    </span>
-                    {p.status === "archived" && <span className="badge">Archived</span>}
-                    {p.permissions.can_update && <span className="badge badge-brand">Owner</span>}
-                  </div>
-                  <p className="caption" style={{ margin: 0, minHeight: 36, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
-                    {p.description || "No description"}
-                  </p>
-                  <div className="progress" aria-label={`${pct}% complete`}>
-                    <div style={{ width: `${pct}%` }} />
-                  </div>
-                  <div className="task-meta">
-                    <span>
-                      {p.task_counts.completed}/{p.task_counts.total} tasks done
-                    </span>
-                    <span className="spacer" />
-                    <Users size={12} /> {p.member_count}
-                  </div>
-                </Link>
-              );
-            })}
+      </Toolbar>
+      <main className="page">
+        <div className="page-head">
+          <div className="page-head-text">
+            <h1 className="large-title">All projects</h1>
+            <p>Projects you're a member of.</p>
           </div>
-          <Pagination page={page} pages={query.data!.meta.pages} total={query.data!.meta.total} onChange={setPage} />
-        </>
-      )}
+        </div>
+
+        <div className="filters">
+          <SearchInput
+            placeholder="Search projects"
+            value={search}
+            onChange={(v) => {
+              setSearch(v);
+              setPage(1);
+            }}
+          />
+          <Select
+            size="sm"
+            aria-label="Filter by status"
+            value={status}
+            onChange={(v) => {
+              setStatus(v as ProjectStatus | "");
+              setPage(1);
+            }}
+            options={[
+              { value: "", label: "Active and archived" },
+              { value: "active", label: "Active" },
+              { value: "archived", label: "Archived" },
+            ]}
+          />
+          {query.isFetching && !query.isLoading && <span className="spinner spinner-sm" aria-label="Updating" />}
+        </div>
+
+        {query.isLoading ? (
+          <div className="stack">
+            <Skeleton height={52} count={5} />
+          </div>
+        ) : query.isError ? (
+          <ErrorState error={query.error} onRetry={() => query.refetch()} />
+        ) : query.data!.data.length === 0 ? (
+          filtered ? (
+            <EmptyState icon={Search} title="No matching projects">
+              Try a different search or status.
+            </EmptyState>
+          ) : (
+            <EmptyState
+              icon={FolderClosed}
+              title="No projects yet"
+              action={
+                <Button variant="primary" icon={Plus} onClick={() => setCreating(true)}>
+                  New project
+                </Button>
+              }
+            >
+              A project holds tasks and the people working on them.
+            </EmptyState>
+          )
+        ) : (
+          <>
+            <div className="group list">
+              {query.data!.data.map((p) => {
+                const { total, completed } = p.task_counts;
+                return (
+                  <Link key={p.id} to={`/projects/${p.id}`} className="list-row has-leading" style={{ minHeight: 56 }}>
+                    <ProgressRing value={total ? completed / total : 0} size={24} />
+                    <span className="list-row-main">
+                      <span className="row" style={{ gap: 6 }}>
+                        <span className="headline truncate">{p.name}</span>
+                        {p.status === "archived" && <span className="badge">Archived</span>}
+                      </span>
+                      <span className="footnote secondary truncate">{p.description || "No description"}</span>
+                    </span>
+                    <span className="footnote secondary hide-sm" style={{ width: 120 }}>
+                      {total === 0 ? "No tasks" : `${completed} of ${total} done`}
+                    </span>
+                    <span className="footnote secondary hide-sm" style={{ width: 120 }}>
+                      {p.permissions.can_update ? "You own this" : `Owned by ${p.owner.full_name.split(" ")[0]}`}
+                    </span>
+                    <span className="row footnote secondary" style={{ gap: 4, width: 40 }} aria-label={`${p.member_count} members`}>
+                      <Users size={12} aria-hidden /> {p.member_count}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+            <Pagination page={page} pages={query.data!.meta.pages} total={query.data!.meta.total} onChange={setPage} />
+          </>
+        )}
+      </main>
 
       {creating && (
         <ProjectFormModal

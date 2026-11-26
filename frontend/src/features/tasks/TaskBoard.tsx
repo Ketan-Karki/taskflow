@@ -9,12 +9,12 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import { CalendarClock, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { STATUSES, STATUS_LABELS, type Task, type TaskStatus } from "@/api/types";
-import { Avatar, PriorityBadge, StatusBadge, formatDate } from "@/components/ui";
+import { Avatar, DueDate, Priority, StatusDot } from "@/components/ui";
 
 interface Props {
   tasks: Task[];
@@ -59,11 +59,12 @@ function Column({ status, tasks }: { status: TaskStatus; tasks: Task[] }) {
   return (
     <section ref={setNodeRef} className={`column ${isOver ? "column-over" : ""}`} aria-label={STATUS_LABELS[status]}>
       <div className="column-head">
-        <StatusBadge status={status} />
-        <span className="caption">{tasks.length}</span>
+        <StatusDot status={status} />
+        {STATUS_LABELS[status]}
+        <span className="count">{tasks.length}</span>
       </div>
       {tasks.length === 0 ? (
-        <div className="column-empty">{status === "completed" ? "Drop finished tasks here" : "No tasks"}</div>
+        <div className="column-empty">{status === "completed" ? "Drag finished tasks here" : "No tasks"}</div>
       ) : (
         tasks.map((task) => <DraggableCard key={task.id} task={task} />)
       )}
@@ -99,17 +100,15 @@ function TaskCardView({ task, className = "", onOpen }: { task: Task; className?
     >
       <div className="task-card-title">{task.title}</div>
       <div className="task-meta">
-        <PriorityBadge priority={task.priority} />
-        {task.due_date && (
-          <span style={task.is_overdue ? { color: "var(--signal-danger)" } : undefined}>
-            <CalendarClock size={12} style={{ verticalAlign: -2, marginRight: 3 }} />
-            {task.is_overdue ? "Overdue · " : ""}
-            {formatDate(task.due_date)}
-          </span>
-        )}
+        <Priority priority={task.priority} />
+        {task.due_date && <DueDate date={task.due_date} overdue={task.is_overdue} />}
         <span className="spacer" />
-        {!task.permissions.can_update && <Lock size={12} aria-label="Read only" />}
-        {task.assignee ? <Avatar name={task.assignee.full_name} size="sm" /> : <span className="subtle">Unassigned</span>}
+        {!task.permissions.can_update && <Lock size={12} className="lock" aria-label="Read only" />}
+        {task.assignee ? (
+          <Avatar name={task.assignee.full_name} size="sm" />
+        ) : (
+          <span className="footnote tertiary">Unassigned</span>
+        )}
       </div>
     </article>
   );

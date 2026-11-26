@@ -1,7 +1,7 @@
 import { Compass } from "lucide-react";
 import { Link, Route, Routes } from "react-router-dom";
 
-import { AppLayout, GuestLayout } from "@/components/Layout";
+import { AppLayout, GuestLayout, Toolbar } from "@/components/Layout";
 import { EmptyState } from "@/components/ui";
 import { LoginPage, RegisterPage } from "@/pages/AuthPages";
 import { DashboardPage } from "@/pages/DashboardPage";
@@ -12,9 +12,14 @@ import { TaskDetailPage } from "@/pages/TaskDetailPage";
 
 function NotFound() {
   return (
-    <EmptyState icon={Compass} title="Page not found" action={<Link to="/">Go to dashboard</Link>}>
-      That address doesn't match anything here.
-    </EmptyState>
+    <>
+      <Toolbar />
+      <main className="page">
+        <EmptyState icon={Compass} title="Page not found" action={<Link to="/">Go to Overview</Link>}>
+          That address doesn't match anything here.
+        </EmptyState>
+      </main>
+    </>
   );
 }
 

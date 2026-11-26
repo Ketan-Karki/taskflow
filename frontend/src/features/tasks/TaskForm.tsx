@@ -8,7 +8,7 @@ import { PRIORITIES, PRIORITY_LABELS, STATUSES, STATUS_LABELS, type Member, type
 import { Modal } from "@/components/Modal";
 import { DatePicker } from "@/components/DatePicker";
 import { Select } from "@/components/Select";
-import { Alert, Avatar, Button, Field, Input, Textarea, errorMessage } from "@/components/ui";
+import { Alert, Avatar, Button, Field, Input, PRIORITY_MARKS, Textarea, errorMessage } from "@/components/ui";
 
 const schema = z
   .object({
@@ -89,13 +89,13 @@ export function TaskFormModal({ task, members, onClose, onSubmit }: Props) {
     <Modal title={task ? "Edit task" : "New task"} onClose={onClose}>
       <form className="form-grid" onSubmit={submit} noValidate>
         {formError && <Alert>{formError}</Alert>}
+        <div className="form-group">
         <Field label="Title" error={e.title?.message}>
-          {(id, d) => <Input id={id} aria-describedby={d} invalid={!!e.title} placeholder="What needs doing?" {...register("title")} />}
+          {(id, d) => <Input id={id} aria-describedby={d} invalid={!!e.title} placeholder="What needs doing?" autoFocus {...register("title")} />}
         </Field>
-        <Field label="Description" error={e.description?.message}>
+        <Field label="Description" error={e.description?.message} top>
           {(id, d) => <Textarea id={id} aria-describedby={d} invalid={!!e.description} rows={4} {...register("description")} />}
         </Field>
-        <div className="form-row">
           <Field label="Status" error={e.status?.message}>
             {(_id, d, labelId) => (
               <Controller
@@ -132,15 +132,17 @@ export function TaskFormModal({ task, members, onClose, onSubmit }: Props) {
                     options={PRIORITIES.map((p) => ({
                       value: p,
                       label: PRIORITY_LABELS[p],
-                      icon: <span className={`priority-bar priority-bar-${p}`} aria-hidden />,
+                      icon: (
+              <span className={`priority priority-${p}`} style={{ width: 18 }} aria-hidden>
+                {PRIORITY_MARKS[p]}
+              </span>
+            ),
                     }))}
                   />
                 )}
               />
             )}
           </Field>
-        </div>
-        <div className="form-row">
           <Field label="Assignee" error={e.assignee_id?.message}>
             {(_id, d, labelId) => (
               <Controller
@@ -187,7 +189,7 @@ export function TaskFormModal({ task, members, onClose, onSubmit }: Props) {
           </Field>
         </div>
         <div className="modal-actions">
-          <Button type="button" variant="ghost" onClick={onClose}>
+          <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" loading={formState.isSubmitting}>
