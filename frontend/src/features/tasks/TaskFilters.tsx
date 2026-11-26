@@ -10,7 +10,7 @@ import {
 } from "@/api/types";
 import { SearchInput } from "@/components/SearchInput";
 import { Select } from "@/components/Select";
-import { Avatar, PRIORITY_MARKS } from "@/components/ui";
+import { Avatar, PriorityMeter } from "@/components/ui";
 
 export interface FilterState {
   search: string;
@@ -61,11 +61,7 @@ export function TaskFilters({ value, onChange, members, showStatus = true, showS
           ...PRIORITIES.map((p) => ({
             value: p,
             label: PRIORITY_LABELS[p],
-            icon: (
-              <span className={`priority priority-${p}`} style={{ width: 18 }} aria-hidden>
-                {PRIORITY_MARKS[p]}
-              </span>
-            ),
+            icon: <PriorityMeter priority={p} />,
           })),
         ]}
       />

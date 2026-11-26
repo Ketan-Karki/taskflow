@@ -8,7 +8,7 @@ import { PRIORITIES, PRIORITY_LABELS, STATUSES, STATUS_LABELS, type Member, type
 import { Modal } from "@/components/Modal";
 import { DatePicker } from "@/components/DatePicker";
 import { Select } from "@/components/Select";
-import { Alert, Avatar, Button, Field, Input, PRIORITY_MARKS, Textarea, errorMessage } from "@/components/ui";
+import { Alert, Avatar, Button, Field, Input, PriorityMeter, Textarea, errorMessage } from "@/components/ui";
 
 const schema = z
   .object({
@@ -132,11 +132,7 @@ export function TaskFormModal({ task, members, onClose, onSubmit }: Props) {
                     options={PRIORITIES.map((p) => ({
                       value: p,
                       label: PRIORITY_LABELS[p],
-                      icon: (
-              <span className={`priority priority-${p}`} style={{ width: 18 }} aria-hidden>
-                {PRIORITY_MARKS[p]}
-              </span>
-            ),
+                      icon: <PriorityMeter priority={p} />,
                     }))}
                   />
                 )}

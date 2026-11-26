@@ -1,126 +1,140 @@
 /*
- * Design tokens modelled on macOS semantic colours and materials.
- * Light is the base; dark overrides. ThemeProvider (and an inline script in
- * index.html, before first paint) sets data-theme on <html>.
+ * TaskFlow design tokens: "field equipment".
+ * Olive black is the brand; stone greys carry a trace of green; status colours
+ * are earth pigments (stone, ochre, moss, brick). Light is the base theme, dark
+ * overrides. The sidebar is olive black in both themes.
  */
 :root {
   color-scheme: light;
 
+  /* Brand */
+  --olive-black: #1d2018;
+  --olive-950: #161812;
+  --olive-800: #2c3124;
+  --olive-700: #3d4430;
+  --olive-600: #4f5a35;
+  --olive-500: #66733f;
+  --lichen: #b9c46c;
+  --lichen-soft: rgba(185, 196, 108, 0.16);
+  --tile-brand: var(--olive-600);
+
   /* Surfaces */
-  --bg-window: #f5f5f7; /* sidebar, app background */
-  --bg-content: #ffffff; /* main content area */
-  --bg-elevated: #ffffff; /* cards, popovers, sheets */
-  --bg-grouped: #f5f5f7; /* grouped-form background inside content */
-  --bg-column: rgba(0, 0, 0, 0.03);
+  --bg-content: #f1f1ec;
+  --bg-elevated: #fafaf6;
+  --bg-column: rgba(45, 52, 30, 0.045);
+  --bg-sunken: rgba(45, 52, 30, 0.05);
+
+  /* Sidebar (olive black in both themes) */
+  --side-bg: var(--olive-black);
+  --side-label: #e7e9dd;
+  --side-secondary: #9a9e8b;
+  --side-tertiary: #6d7162;
+  --side-hover: rgba(231, 233, 221, 0.06);
+  --side-active: rgba(185, 196, 108, 0.13);
+  --side-separator: rgba(231, 233, 221, 0.08);
 
   /* Text */
-  --label: #1d1d1f;
-  --label-secondary: #6e6e73;
-  --label-tertiary: #a1a1a6;
-  --label-on-accent: #ffffff;
+  --label: #1e2119;
+  --label-secondary: #5c6052;
+  --label-tertiary: #8c9080;
 
   /* Fills and lines */
-  --fill: rgba(120, 120, 128, 0.12);
-  --fill-hover: rgba(0, 0, 0, 0.05);
-  --fill-pressed: rgba(0, 0, 0, 0.09);
-  --separator: rgba(0, 0, 0, 0.09);
-  --border-control: rgba(0, 0, 0, 0.14);
+  --fill: rgba(45, 52, 30, 0.08);
+  --fill-hover: rgba(45, 52, 30, 0.05);
+  --fill-pressed: rgba(45, 52, 30, 0.1);
+  --separator: rgba(45, 52, 30, 0.12);
 
-  /* System colours */
-  --accent: #007aff;
-  --accent-hover: #0069d9;
-  --accent-soft: rgba(0, 122, 255, 0.12);
-  --red: #ff3b30;
-  --orange: #ff9500;
-  --yellow: #ffcc00;
-  --green: #34c759;
-  --purple: #af52de;
-  --gray: #8e8e93;
-  /* Text-safe variants (4.5:1 on white) for small coloured text */
-  --red-text: #d70015;
-  --orange-text: #c93400;
-  --green-text: #248a3d;
+  /* Actions */
+  --primary-bg: var(--olive-black);
+  --primary-bg-hover: var(--olive-800);
+  --primary-fg: #f3f4ea;
+  --accent: var(--olive-600); /* links, selection, focus */
+  --accent-hover: var(--olive-700);
+  --accent-soft: rgba(79, 90, 53, 0.12);
+  --label-on-accent: #f3f4ea;
+
+  /* Earth pigments for state (graphics) and their text-safe variants */
+  --stone: #8a8d7e;
+  --ochre: #b9832b;
+  --moss: #5f7a36;
+  --brick: #b0432e;
+  --slate: #5d6872;
+  --ochre-text: #8a5d12;
+  --moss-text: #4a6227;
+  --brick-text: #9b3422;
 
   /* Materials */
-  --glass: rgba(255, 255, 255, 0.72);
-  --glass-strong: rgba(255, 255, 255, 0.86);
-  --glass-edge: rgba(255, 255, 255, 0.6);
-  --scrim: rgba(0, 0, 0, 0.18);
+  --glass: rgba(241, 241, 236, 0.78);
+  --glass-strong: rgba(250, 250, 246, 0.9);
+  --scrim: rgba(22, 24, 18, 0.32);
 
-  /* Depth */
-  --shadow-card: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
-  --shadow-card-hover: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.08);
-  --shadow-float: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 12px 32px rgba(0, 0, 0, 0.16);
-  --shadow-control: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 0.5px 1px rgba(0, 0, 0, 0.1);
-  --focus-ring: 0 0 0 3.5px rgba(0, 122, 255, 0.42);
+  /* Depth: hairline + low, warm-green shadow */
+  --shadow-card: 0 0 0 1px rgba(45, 52, 30, 0.07), 0 1px 2px rgba(45, 52, 30, 0.06);
+  --shadow-card-hover: 0 0 0 1px rgba(45, 52, 30, 0.1), 0 4px 14px rgba(45, 52, 30, 0.08);
+  --shadow-float: 0 0 0 1px rgba(45, 52, 30, 0.1), 0 14px 36px rgba(22, 24, 18, 0.18);
+  --shadow-control: 0 0 0 1px rgba(45, 52, 30, 0.14), 0 1px 1px rgba(45, 52, 30, 0.05);
+  --focus-ring: 0 0 0 3px rgba(79, 90, 53, 0.35);
 
-  /* Type: the platform font first, as macOS apps do */
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
-  --font-rounded: ui-rounded, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  /* Type: Archivo, one family; the wider cut for headings and counts */
+  --font: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --stretch-wide: 118%;
 
-  /* Spacing (8pt grid with 4pt half-steps) */
-  --s1: 4px;
-  --s2: 8px;
-  --s3: 12px;
-  --s4: 16px;
-  --s5: 20px;
-  --s6: 24px;
-  --s8: 32px;
-  --s10: 40px;
-  --s12: 48px;
-
-  /* Radii: concentric, larger containers get larger radii */
-  --r-control: 7px;
-  --r-card: 10px;
-  --r-group: 12px;
-  --r-sheet: 16px;
+  /* Radii: tight and squared, getting larger with the container */
+  --r-control: 6px;
+  --r-card: 8px;
+  --r-group: 10px;
+  --r-sheet: 12px;
   --r-capsule: 999px;
 
-  --sidebar-width: 232px;
+  --sidebar-width: 236px;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-window: #252527;
-  --bg-content: #1c1c1e;
-  --bg-elevated: #2c2c2e;
-  --bg-grouped: #232325;
-  --bg-column: rgba(255, 255, 255, 0.035);
+  --bg-content: #1e2119;
+  --bg-elevated: #282c22;
+  --bg-column: rgba(231, 233, 221, 0.035);
+  --bg-sunken: rgba(0, 0, 0, 0.18);
 
-  --label: #f5f5f7;
-  --label-secondary: #98989d;
-  --label-tertiary: #6e6e73;
+  --side-bg: #121410;
+  --tile-brand: var(--olive-500);
 
-  --fill: rgba(120, 120, 128, 0.24);
-  --fill-hover: rgba(255, 255, 255, 0.06);
-  --fill-pressed: rgba(255, 255, 255, 0.1);
-  --separator: rgba(255, 255, 255, 0.1);
-  --border-control: rgba(255, 255, 255, 0.16);
+  --label: #e8eadf;
+  --label-secondary: #a2a694;
+  --label-tertiary: #6f7364;
 
-  --accent: #0a84ff;
-  --accent-hover: #3395ff;
-  --accent-soft: rgba(10, 132, 255, 0.2);
-  --red: #ff453a;
-  --orange: #ff9f0a;
-  --yellow: #ffd60a;
-  --green: #30d158;
-  --purple: #bf5af2;
-  --gray: #98989d;
-  --red-text: #ff6961;
-  --orange-text: #ffb340;
-  --green-text: #30d158;
+  --fill: rgba(231, 233, 221, 0.08);
+  --fill-hover: rgba(231, 233, 221, 0.05);
+  --fill-pressed: rgba(231, 233, 221, 0.1);
+  --separator: rgba(231, 233, 221, 0.1);
 
-  --glass: rgba(37, 37, 39, 0.7);
-  --glass-strong: rgba(44, 44, 46, 0.88);
-  --glass-edge: rgba(255, 255, 255, 0.08);
-  --scrim: rgba(0, 0, 0, 0.42);
+  /* In the dark, lichen carries action and selection */
+  --primary-bg: var(--lichen);
+  --primary-bg-hover: #c8d282;
+  --primary-fg: var(--olive-black);
+  --accent: var(--lichen);
+  --accent-hover: #c8d282;
+  --accent-soft: rgba(185, 196, 108, 0.16);
+  --label-on-accent: var(--olive-black);
 
-  --shadow-card: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-card-hover: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 4px 12px rgba(0, 0, 0, 0.45);
-  --shadow-float: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 14px 40px rgba(0, 0, 0, 0.55);
-  --shadow-control: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 0.5px 1px rgba(0, 0, 0, 0.4);
-  --focus-ring: 0 0 0 3.5px rgba(10, 132, 255, 0.5);
+  --stone: #8f9384;
+  --ochre: #d9a441;
+  --moss: #8fae5a;
+  --brick: #e0705a;
+  --slate: #8996a1;
+  --ochre-text: #e2b25a;
+  --moss-text: #9fbd6a;
+  --brick-text: #ec8470;
+
+  --glass: rgba(30, 33, 25, 0.8);
+  --glass-strong: rgba(40, 44, 34, 0.92);
+  --scrim: rgba(0, 0, 0, 0.5);
+
+  --shadow-card: 0 0 0 1px rgba(231, 233, 221, 0.06), 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 0 0 1px rgba(231, 233, 221, 0.1), 0 4px 14px rgba(0, 0, 0, 0.4);
+  --shadow-float: 0 0 0 1px rgba(231, 233, 221, 0.1), 0 16px 40px rgba(0, 0, 0, 0.55);
+  --shadow-control: 0 0 0 1px rgba(231, 233, 221, 0.12), 0 1px 1px rgba(0, 0, 0, 0.3);
+  --focus-ring: 0 0 0 3px rgba(185, 196, 108, 0.4);
 }

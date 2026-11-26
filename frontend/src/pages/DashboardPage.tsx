@@ -67,21 +67,21 @@ export function DashboardPage() {
               <Skeleton height={76} count={6} />
             ) : (
               <>
-                <Tile to="/my-tasks" icon={Inbox} color="var(--accent)" label="Assigned to me" count={s.my_open_tasks} />
-                <Tile to="/my-tasks?scope=all&overdue=1" icon={AlarmClock} color="var(--red)" label="Overdue" count={s.overdue_tasks} />
+                <Tile to="/my-tasks" icon={Inbox} color="var(--tile-brand)" label="Assigned to me" count={s.my_open_tasks} />
+                <Tile to="/my-tasks?scope=all&overdue=1" icon={AlarmClock} color="var(--brick)" label="Overdue" count={s.overdue_tasks} />
                 <Tile
                   to="/projects"
                   icon={Folder}
-                  color="var(--purple)"
+                  color="var(--slate)"
                   label="Projects"
                   count={s.total_projects}
                   note={`${s.active_projects} active`}
                 />
-                <Tile to="/my-tasks?scope=all" icon={ListTodo} color="var(--gray)" label="All tasks" count={s.total_tasks} />
+                <Tile to="/my-tasks?scope=all" icon={ListTodo} color="var(--stone)" label="All tasks" count={s.total_tasks} />
                 <Tile
                   to="/my-tasks?scope=all&status=pending"
                   icon={CircleDashed}
-                  color="var(--orange)"
+                  color="var(--ochre)"
                   label="Pending"
                   count={s.pending_tasks}
                   note={`${s.in_progress_tasks} in progress`}
@@ -89,7 +89,7 @@ export function DashboardPage() {
                 <Tile
                   to="/my-tasks?scope=all&status=completed"
                   icon={CheckCircle2}
-                  color="var(--green)"
+                  color="var(--moss)"
                   label="Completed"
                   count={s.completed_tasks}
                 />

@@ -50,7 +50,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
     firstPaint.current = false;
     root.dataset.theme = resolved;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolved === "dark" ? "#1c1c1e" : "#ffffff");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolved === "dark" ? "#181a14" : "#f1f1ec");
   }, [resolved]);
 
   const setPreference = useCallback((pref: ThemePreference) => {

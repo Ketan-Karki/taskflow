@@ -113,23 +113,39 @@ export function StatusLabel({ status }: { status: TaskStatus }) {
   );
 }
 
-export const PRIORITY_MARKS: Record<TaskPriority, string> = { low: "!", medium: "!!", high: "!!!" };
-
-/** Reminders-style priority: !, !!, !!! (with a readable label for assistive tech). */
-export function Priority({ priority, withLabel = false }: { priority: TaskPriority; withLabel?: boolean }) {
+/** Priority as a 3-step level meter: one bar for low, three for high. */
+export function PriorityMeter({ priority }: { priority: TaskPriority }) {
   return (
-    <span className="row" style={{ gap: 6 }}>
-      <span
-        className={`priority priority-${priority}`}
-        role="img"
-        aria-label={`${PRIORITY_LABELS[priority]} priority`}
-        title={`${PRIORITY_LABELS[priority]} priority`}
-      >
-        {PRIORITY_MARKS[priority]}
-      </span>
-      {withLabel && <span>{PRIORITY_LABELS[priority]}</span>}
+    <span className={`meter ${priority}`} aria-hidden>
+      <i />
+      <i />
+      <i />
     </span>
   );
+}
+
+export function Priority({ priority, withLabel = false }: { priority: TaskPriority; withLabel?: boolean }) {
+  return (
+    <span
+      className="row"
+      style={{ gap: 6 }}
+      role="img"
+      aria-label={`${PRIORITY_LABELS[priority]} priority`}
+      title={`${PRIORITY_LABELS[priority]} priority`}
+    >
+      <PriorityMeter priority={priority} />
+      {withLabel && <span aria-hidden>{PRIORITY_LABELS[priority]}</span>}
+    </span>
+  );
+}
+
+// Earth tones for monograms; a person keeps the same tint everywhere.
+const AVATAR_TONES = ["#4f5a35", "#7a5a2e", "#5d6872", "#6b4a3a", "#3f5a4a", "#6a6a4a"];
+
+function toneFor(name: string): string {
+  let hash = 0;
+  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return AVATAR_TONES[hash % AVATAR_TONES.length];
 }
 
 export function Avatar({ name, size = "md" }: { name: string; size?: "md" | "sm" | "lg" }) {
@@ -140,7 +156,12 @@ export function Avatar({ name, size = "md" }: { name: string; size?: "md" | "sm"
     .map((part) => part[0]?.toUpperCase())
     .join("");
   return (
-    <span className={`avatar ${size === "md" ? "" : `avatar-${size}`}`} title={name} aria-hidden>
+    <span
+      className={`avatar ${size === "md" ? "" : `avatar-${size}`}`}
+      style={{ background: toneFor(name) }}
+      title={name}
+      aria-hidden
+    >
       {initials}
     </span>
   );
