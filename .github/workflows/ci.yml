@@ -17,9 +17,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: wagoid/commitlint-github-action@v6
+      - uses: actions/setup-node@v4
         with:
-          configFile: commitlint.config.mjs
+          node-version: 22
+      - run: npm install --no-save --no-package-lock @commitlint/cli@19 @commitlint/config-conventional@19
+      # Lint the whole history rather than the pushed range: the range is undefined
+      # after a force-push, and the full history is small and fast to check.
+      - name: Lint commit messages
+        run: |
+          root=$(git rev-list --max-parents=0 HEAD)
+          git log -1 --format=%B "$root" | npx commitlint --verbose
+          npx commitlint --from "$root" --to HEAD --verbose
 
   backend:
     name: Backend lint & tests
