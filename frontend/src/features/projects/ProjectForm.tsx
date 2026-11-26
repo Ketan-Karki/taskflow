@@ -1,12 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { ApiError } from "@/api/client";
 import type { Project, ProjectStatus } from "@/api/types";
 import { Modal } from "@/components/Modal";
-import { Alert, Button, Field, Input, Select, Textarea, errorMessage } from "@/components/ui";
+import { Select } from "@/components/Select";
+import { Alert, Button, Field, Input, Textarea, errorMessage } from "@/components/ui";
 
 const schema = z.object({
   name: z.string().trim().min(1, "Name is required").max(120, "Keep it under 120 characters"),
@@ -23,7 +24,7 @@ interface Props {
 
 export function ProjectFormModal({ project, onClose, onSubmit }: Props) {
   const [formError, setFormError] = useState<string | null>(null);
-  const { register, handleSubmit, formState, setError } = useForm<ProjectFormValues>({
+  const { register, handleSubmit, formState, setError, control } = useForm<ProjectFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       name: project?.name ?? "",
@@ -59,11 +60,23 @@ export function ProjectFormModal({ project, onClose, onSubmit }: Props) {
         </Field>
         {project && (
           <Field label="Status">
-            {(id) => (
-              <Select id={id} {...register("status")}>
-                <option value="active">Active</option>
-                <option value="archived">Archived</option>
-              </Select>
+            {(_id, _d, labelId) => (
+              <Controller
+                control={control}
+                name="status"
+                render={({ field }) => (
+                  <Select
+                    aria-labelledby={labelId}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    options={[
+                      { value: "active", label: "Active" },
+                      { value: "archived", label: "Archived" },
+                    ]}
+                  />
+                )}
+              />
             )}
           </Field>
         )}

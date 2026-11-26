@@ -1,12 +1,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { ApiError } from "@/api/client";
 import { PRIORITIES, PRIORITY_LABELS, STATUSES, STATUS_LABELS, type Member, type Task, type TaskInput } from "@/api/types";
 import { Modal } from "@/components/Modal";
-import { Alert, Button, Field, Input, Select, Textarea, errorMessage } from "@/components/ui";
+import { DatePicker } from "@/components/DatePicker";
+import { Select } from "@/components/Select";
+import { Alert, Avatar, Button, Field, Input, Textarea, errorMessage } from "@/components/ui";
 
 const schema = z
   .object({
@@ -45,7 +47,7 @@ interface Props {
 
 export function TaskFormModal({ task, members, onClose, onSubmit }: Props) {
   const [formError, setFormError] = useState<string | null>(null);
-  const { register, handleSubmit, formState, setError } = useForm<Values>({
+  const { register, handleSubmit, formState, setError, control } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
       title: task?.title ?? "",
@@ -95,43 +97,93 @@ export function TaskFormModal({ task, members, onClose, onSubmit }: Props) {
         </Field>
         <div className="form-row">
           <Field label="Status" error={e.status?.message}>
-            {(id) => (
-              <Select id={id} {...register("status")}>
-                {STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {STATUS_LABELS[s]}
-                  </option>
-                ))}
-              </Select>
+            {(_id, d, labelId) => (
+              <Controller
+                control={control}
+                name="status"
+                render={({ field }) => (
+                  <Select
+                    aria-labelledby={labelId}
+                    aria-describedby={d}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    options={STATUSES.map((s) => ({
+                      value: s,
+                      label: STATUS_LABELS[s],
+                      icon: <span className={`status-dot status-dot-${s}`} aria-hidden />,
+                    }))}
+                  />
+                )}
+              />
             )}
           </Field>
           <Field label="Priority">
-            {(id) => (
-              <Select id={id} {...register("priority")}>
-                {PRIORITIES.map((p) => (
-                  <option key={p} value={p}>
-                    {PRIORITY_LABELS[p]}
-                  </option>
-                ))}
-              </Select>
+            {(_id, _d, labelId) => (
+              <Controller
+                control={control}
+                name="priority"
+                render={({ field }) => (
+                  <Select
+                    aria-labelledby={labelId}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    options={PRIORITIES.map((p) => ({
+                      value: p,
+                      label: PRIORITY_LABELS[p],
+                      icon: <span className={`priority-bar priority-bar-${p}`} aria-hidden />,
+                    }))}
+                  />
+                )}
+              />
             )}
           </Field>
         </div>
         <div className="form-row">
           <Field label="Assignee" error={e.assignee_id?.message}>
-            {(id, d) => (
-              <Select id={id} aria-describedby={d} invalid={!!e.assignee_id} {...register("assignee_id")}>
-                <option value="">Unassigned</option>
-                {members.map((m) => (
-                  <option key={m.user.id} value={m.user.id}>
-                    {m.user.full_name}
-                  </option>
-                ))}
-              </Select>
+            {(_id, d, labelId) => (
+              <Controller
+                control={control}
+                name="assignee_id"
+                render={({ field }) => (
+                  <Select
+                    aria-labelledby={labelId}
+                    aria-describedby={d}
+                    invalid={!!e.assignee_id}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    options={[
+                      { value: "", label: "Unassigned" },
+                      ...members.map((m) => ({
+                        value: String(m.user.id),
+                        label: m.user.full_name,
+                        icon: <Avatar name={m.user.full_name} size="sm" />,
+                      })),
+                    ]}
+                  />
+                )}
+              />
             )}
           </Field>
           <Field label="Due date" error={e.due_date?.message}>
-            {(id, d) => <Input id={id} aria-describedby={d} type="date" invalid={!!e.due_date} {...register("due_date")} />}
+            {(_id, d, labelId) => (
+              <Controller
+                control={control}
+                name="due_date"
+                render={({ field }) => (
+                  <DatePicker
+                    aria-labelledby={labelId}
+                    aria-describedby={d}
+                    invalid={!!e.due_date}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                  />
+                )}
+              />
+            )}
           </Field>
         </div>
         <div className="modal-actions">

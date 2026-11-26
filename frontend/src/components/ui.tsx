@@ -5,7 +5,6 @@ import {
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
-  type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
 
@@ -52,7 +51,8 @@ interface FieldProps {
   label: string;
   error?: string;
   help?: string;
-  children: (id: string, describedBy: string | undefined) => ReactNode;
+  /** Receives the control id, its description id, and the label id (for custom controls). */
+  children: (id: string, describedBy: string | undefined, labelId: string) => ReactNode;
 }
 
 export function Field({ label, error, help, children }: FieldProps) {
@@ -60,10 +60,10 @@ export function Field({ label, error, help, children }: FieldProps) {
   const describedBy = error ? `${id}-error` : help ? `${id}-help` : undefined;
   return (
     <div className="field">
-      <label className="field-label" htmlFor={id}>
+      <label className="field-label" htmlFor={id} id={`${id}-label`}>
         {label}
       </label>
-      {children(id, describedBy)}
+      {children(id, describedBy, `${id}-label`)}
       {error ? (
         <span className="field-error" id={`${id}-error`}>
           <CircleAlert size={12} /> {error}
@@ -93,11 +93,6 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
   ),
 );
 
-export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement> & WithError>(
-  ({ invalid, className = "", ...rest }, ref) => (
-    <select ref={ref} className={`select ${className}`} aria-invalid={invalid || undefined} {...rest} />
-  ),
-);
 
 /* ---- Badges & avatars -------------------------------------------------------- */
 

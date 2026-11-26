@@ -260,7 +260,6 @@ h3 {
   color: var(--ink);
 }
 .input,
-.select,
 .textarea {
   width: 100%;
   min-height: 40px;
@@ -275,26 +274,17 @@ h3 {
   resize: vertical;
   min-height: 96px;
 }
-.select {
-  appearance: none;
-  padding-right: 32px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a3929b' stroke-width='1.5' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-}
 .input::placeholder,
 .textarea::placeholder {
   color: var(--ink-subtle);
 }
 .input:focus,
-.select:focus,
 .textarea:focus {
   outline: none;
   border-color: var(--burgundy-300);
   box-shadow: var(--focus-ring);
 }
 .input[aria-invalid="true"],
-.select[aria-invalid="true"],
 .textarea[aria-invalid="true"] {
   border-color: var(--signal-danger);
 }
@@ -648,9 +638,7 @@ a.list-item:hover .list-item-title {
   align-items: center;
   margin-bottom: var(--space-4);
 }
-.toolbar .input,
-.toolbar .select {
-  width: auto;
+.toolbar .input {
   min-height: 36px;
   padding-top: 7px;
   padding-bottom: 7px;
@@ -663,8 +651,28 @@ a.list-item:hover .list-item-title {
 .search .input {
   width: 100%;
   padding-left: 34px;
+  padding-right: 34px;
 }
-.search svg {
+.search-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.search-clear:hover {
+  background: var(--bg-raised);
+  color: var(--ink);
+}
+.search > svg {
   position: absolute;
   left: 11px;
   top: 50%;
@@ -980,4 +988,286 @@ a.list-item:hover .list-item-title {
 }
 .auth-panel {
   position: relative;
+}
+
+/* ---- Custom select (React Aria) -------------------------------------------- */
+.ui-select {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.field .ui-select,
+.field .ui-datepicker {
+  width: 100%;
+}
+.ui-select-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px 0 var(--space-3);
+  background: var(--bg-canvas);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font: 400 15px/20px var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 120ms ease;
+}
+.ui-select-sm .ui-select-trigger {
+  min-height: 36px;
+  font-size: 14px;
+}
+.ui-select-trigger[data-hovered] {
+  border-color: var(--ink-muted);
+}
+.ui-select-trigger[data-focus-visible],
+.ui-select[data-open] .ui-select-trigger {
+  border-color: var(--burgundy-300);
+  box-shadow: var(--focus-ring);
+}
+.ui-select[data-invalid] .ui-select-trigger {
+  border-color: var(--signal-danger);
+}
+.ui-select[data-disabled] .ui-select-trigger {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.ui-select-value {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ui-select-value[data-placeholder] {
+  color: var(--ink-subtle);
+}
+.ui-select-chevron {
+  flex: none;
+  color: var(--ink-muted);
+  transition: transform 150ms ease;
+}
+.ui-select[data-open] .ui-select-chevron {
+  transform: rotate(180deg);
+}
+
+/* ---- Popover + listbox ------------------------------------------------------- */
+.ui-popover {
+  min-width: var(--trigger-width);
+  max-height: 320px;
+  overflow: auto;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-glow);
+  border: 1px solid var(--line);
+  outline: none;
+  z-index: 70;
+}
+.ui-popover[data-entering] {
+  animation: pop-in 140ms ease-out;
+}
+.ui-popover[data-exiting] {
+  animation: pop-in 100ms ease-in reverse;
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+.ui-listbox {
+  outline: none;
+}
+.ui-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+  outline: none;
+}
+.ui-option[data-focused],
+.ui-option[data-hovered] {
+  background: var(--bg-raised);
+}
+.ui-option[data-selected] {
+  font-weight: 500;
+}
+.ui-option-label {
+  flex: 1;
+}
+.ui-option-check {
+  color: var(--burgundy-300);
+}
+
+/* ---- Date picker --------------------------------------------------------------- */
+.ui-date-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  padding: 0 4px 0 var(--space-3);
+  background: var(--bg-canvas);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  transition: border-color 120ms ease;
+}
+.ui-date-group[data-focus-within] {
+  border-color: var(--burgundy-300);
+  box-shadow: var(--focus-ring);
+}
+.ui-datepicker[data-invalid] .ui-date-group {
+  border-color: var(--signal-danger);
+}
+.ui-date-input {
+  flex: 1;
+  display: flex;
+  font: 400 15px/20px var(--font-sans);
+  color: var(--ink);
+}
+.ui-date-segment {
+  padding: 0 1px;
+  border-radius: 4px;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+}
+.ui-date-segment[data-placeholder] {
+  color: var(--ink-subtle);
+}
+.ui-date-segment[data-type="literal"] {
+  color: var(--ink-subtle);
+}
+.ui-date-segment[data-focused] {
+  background: var(--burgundy-500);
+  color: var(--ink-on-brand);
+}
+.ui-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  outline: none;
+}
+.ui-icon-button[data-hovered] {
+  background: var(--bg-raised);
+  color: var(--ink);
+}
+.ui-icon-button[data-focus-visible] {
+  box-shadow: var(--focus-ring);
+}
+.ui-icon-button[data-disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+.ui-calendar-dialog {
+  outline: none;
+  padding: var(--space-2);
+}
+.ui-calendar-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.ui-calendar-heading {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font: 400 15px/20px var(--font-display);
+}
+.ui-calendar-grid {
+  border-collapse: collapse;
+}
+.ui-calendar-grid th {
+  padding-bottom: 4px;
+  font: 500 10.5px/16px var(--font-mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
+}
+.ui-calendar-cell {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: 1px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+}
+.ui-calendar-cell[data-outside-month] {
+  display: none;
+}
+.ui-calendar-cell[data-hovered] {
+  background: var(--bg-raised);
+}
+.ui-calendar-cell[data-focus-visible] {
+  box-shadow: var(--focus-ring);
+}
+.ui-calendar-cell[data-today] {
+  color: var(--burgundy-300);
+  font-weight: 500;
+}
+.ui-calendar-cell[data-selected] {
+  background: var(--burgundy-500);
+  color: var(--ink-on-brand);
+}
+.ui-calendar-cell[data-disabled] {
+  color: var(--ink-subtle);
+}
+
+/* ---- Option visuals ------------------------------------------------------------ */
+.status-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-subtle);
+}
+.status-dot-in_progress {
+  background: var(--plum-300);
+}
+.status-dot-completed {
+  background: var(--signal-success);
+}
+.priority-bar {
+  flex: none;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--ink-subtle);
+}
+.priority-bar-high {
+  background: var(--signal-danger);
+}
+.priority-bar-medium {
+  background: var(--signal-warning);
+}
+/* The highlighted background is the focus indicator inside lists. */
+.ui-option:focus-visible,
+.ui-calendar-cell:focus-visible {
+  box-shadow: none;
+}
+.ui-calendar-cell[data-focus-visible] {
+  box-shadow: var(--focus-ring);
 }

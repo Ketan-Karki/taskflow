@@ -1,5 +1,3 @@
-import { Search } from "lucide-react";
-
 import {
   PRIORITIES,
   PRIORITY_LABELS,
@@ -10,7 +8,9 @@ import {
   type TaskQuery,
   type TaskStatus,
 } from "@/api/types";
-import { Input, Select } from "@/components/ui";
+import { SearchInput } from "@/components/SearchInput";
+import { Select } from "@/components/Select";
+import { Avatar } from "@/components/ui";
 
 export interface FilterState {
   search: string;
@@ -34,59 +34,76 @@ export function TaskFilters({ value, onChange, members, showStatus = true, showS
   const set = (patch: Partial<FilterState>) => onChange({ ...value, ...patch });
   return (
     <>
-      <label className="search">
-        <Search size={16} />
-        <Input
-          type="search"
-          placeholder="Search tasks"
-          aria-label="Search tasks"
-          value={value.search}
-          onChange={(e) => set({ search: e.target.value })}
-        />
-      </label>
+      <SearchInput placeholder="Search tasks" value={value.search} onChange={(search) => set({ search })} />
       {showStatus && (
-        <Select aria-label="Filter by status" value={value.status} onChange={(e) => set({ status: e.target.value as TaskStatus | "" })}>
-          <option value="">Any status</option>
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {STATUS_LABELS[s]}
-            </option>
-          ))}
-        </Select>
+        <Select
+          size="sm"
+          aria-label="Filter by status"
+          value={value.status}
+          onChange={(v) => set({ status: v as TaskStatus | "" })}
+          options={[
+            { value: "", label: "Any status" },
+            ...STATUSES.map((s) => ({
+              value: s,
+              label: STATUS_LABELS[s],
+              icon: <span className={`status-dot status-dot-${s}`} aria-hidden />,
+            })),
+          ]}
+        />
       )}
-      <Select aria-label="Filter by priority" value={value.priority} onChange={(e) => set({ priority: e.target.value as TaskPriority | "" })}>
-        <option value="">Any priority</option>
-        {PRIORITIES.map((p) => (
-          <option key={p} value={p}>
-            {PRIORITY_LABELS[p]}
-          </option>
-        ))}
-      </Select>
+      <Select
+        size="sm"
+        aria-label="Filter by priority"
+        value={value.priority}
+        onChange={(v) => set({ priority: v as TaskPriority | "" })}
+        options={[
+          { value: "", label: "Any priority" },
+          ...PRIORITIES.map((p) => ({
+            value: p,
+            label: PRIORITY_LABELS[p],
+            icon: <span className={`priority-bar priority-bar-${p}`} aria-hidden />,
+          })),
+        ]}
+      />
       {members && (
-        <Select aria-label="Filter by assignee" value={value.assignee} onChange={(e) => set({ assignee: e.target.value })}>
-          <option value="">Anyone</option>
-          <option value="me">Assigned to me</option>
-          <option value="none">Unassigned</option>
-          {members.map((m) => (
-            <option key={m.user.id} value={m.user.id}>
-              {m.user.full_name}
-            </option>
-          ))}
-        </Select>
+        <Select
+          size="sm"
+          aria-label="Filter by assignee"
+          value={value.assignee}
+          onChange={(assignee) => set({ assignee })}
+          options={[
+            { value: "", label: "Anyone" },
+            { value: "me", label: "Assigned to me" },
+            { value: "none", label: "Unassigned" },
+            ...members.map((m) => ({
+              value: String(m.user.id),
+              label: m.user.full_name,
+              icon: <Avatar name={m.user.full_name} size="sm" />,
+            })),
+          ]}
+        />
       )}
       {showSort && (
-        <Select aria-label="Sort" value={value.sort} onChange={(e) => set({ sort: e.target.value })}>
-          <option value="-created_at">Newest</option>
-          <option value="created_at">Oldest</option>
-          <option value="due_date">Due soonest</option>
-          <option value="-priority">Priority: high first</option>
-          <option value="priority">Priority: low first</option>
-          <option value="-updated_at">Recently updated</option>
-        </Select>
+        <Select
+          size="sm"
+          aria-label="Sort"
+          value={value.sort}
+          onChange={(sort) => set({ sort })}
+          options={SORT_OPTIONS}
+        />
       )}
     </>
   );
 }
+
+const SORT_OPTIONS = [
+  { value: "-created_at", label: "Newest" },
+  { value: "created_at", label: "Oldest" },
+  { value: "due_date", label: "Due soonest" },
+  { value: "-priority", label: "Priority: high first" },
+  { value: "priority", label: "Priority: low first" },
+  { value: "-updated_at", label: "Recently updated" },
+];
 
 /** Turn UI filter state into API query params. */
 export function toTaskQuery(f: FilterState, currentUserId: number, search: string): TaskQuery {

@@ -13,13 +13,13 @@ import {
   EmptyState,
   ErrorState,
   PriorityBadge,
-  Select,
   Spinner,
   StatusBadge,
   errorMessage,
   formatDate,
   timeAgo,
 } from "@/components/ui";
+import { Select } from "@/components/Select";
 import { TaskFormModal } from "@/features/tasks/TaskForm";
 
 export function TaskDetailPage() {
@@ -118,18 +118,17 @@ function TaskView({ task }: { task: Task }) {
             <dd>
               {can_update ? (
                 <Select
+                  size="sm"
                   aria-label="Change status"
                   value={task.status}
                   disabled={update.isPending}
-                  onChange={(e) => changeStatus(e.target.value as TaskStatus)}
-                  style={{ minHeight: 34, paddingTop: 6, paddingBottom: 6 }}
-                >
-                  {STATUSES.map((s) => (
-                    <option key={s} value={s}>
-                      {STATUS_LABELS[s]}
-                    </option>
-                  ))}
-                </Select>
+                  onChange={(v) => changeStatus(v as TaskStatus)}
+                  options={STATUSES.map((s) => ({
+                    value: s,
+                    label: STATUS_LABELS[s],
+                    icon: <span className={`status-dot status-dot-${s}`} aria-hidden />,
+                  }))}
+                />
               ) : (
                 <StatusBadge status={task.status} />
               )}

@@ -5,7 +5,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { useCreateProject, useProjects } from "@/api/queries";
 import type { ProjectStatus } from "@/api/types";
 import { useToast } from "@/components/Toast";
-import { Button, EmptyState, ErrorState, Input, Pagination, Select, Skeleton } from "@/components/ui";
+import { SearchInput } from "@/components/SearchInput";
+import { Select } from "@/components/Select";
+import { Button, EmptyState, ErrorState, Pagination, Skeleton } from "@/components/ui";
 import { ProjectFormModal } from "@/features/projects/ProjectForm";
 import { useDebounced } from "@/hooks/useDebounced";
 
@@ -36,31 +38,28 @@ export function ProjectsPage() {
       </header>
 
       <div className="toolbar">
-        <label className="search">
-          <Search size={16} />
-          <Input
-            type="search"
-            placeholder="Search projects"
-            aria-label="Search projects"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-          />
-        </label>
-        <Select
-          aria-label="Filter by status"
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value as ProjectStatus | "");
+        <SearchInput
+          placeholder="Search projects"
+          value={search}
+          onChange={(v) => {
+            setSearch(v);
             setPage(1);
           }}
-        >
-          <option value="">All statuses</option>
-          <option value="active">Active</option>
-          <option value="archived">Archived</option>
-        </Select>
+        />
+        <Select
+          size="sm"
+          aria-label="Filter by status"
+          value={status}
+          onChange={(v) => {
+            setStatus(v as ProjectStatus | "");
+            setPage(1);
+          }}
+          options={[
+            { value: "", label: "All statuses" },
+            { value: "active", label: "Active" },
+            { value: "archived", label: "Archived" },
+          ]}
+        />
         {query.isFetching && !query.isLoading && <span className="spinner spinner-sm" aria-label="Updating" />}
       </div>
 
