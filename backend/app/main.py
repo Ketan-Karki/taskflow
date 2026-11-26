@@ -5,6 +5,7 @@ from sqlalchemy import text
 from app.api.errors import register_exception_handlers
 from app.api.middleware import RequestContextMiddleware
 from app.api.v1.router import api_router
+from app.authz import get_policy_engine
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.db.session import engine
@@ -13,6 +14,8 @@ from app.db.session import engine
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level, settings.log_json)
+    # Fail fast on a broken policy file instead of on the first request.
+    get_policy_engine()
 
     app = FastAPI(
         title=settings.app_name,

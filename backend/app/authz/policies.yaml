@@ -1,0 +1,83 @@
+# TaskFlow authorization policies.
+#
+# Each action maps to a rule built from named conditions (app/authz/conditions.py):
+#   rule: <condition>
+#   rule: { all: [ ... ] } | { any: [ ... ] } | { not: <rule> }
+#
+# Anything not explicitly allowed here is denied. The engine validates this file at
+# startup: an unknown condition, an unknown action, or a missing action stops the app.
+#
+# Optional `deny` controls the response when the rule fails. Default: 403 FORBIDDEN.
+
+version: 1
+
+policies:
+  project:create:
+    description: Any signed-in user can create a project (and becomes its owner).
+    rule: authenticated
+
+  project:view:
+    description: A user can only view projects of which they are a member.
+    rule: actor_is_project_member
+    deny:
+      # Non-members get 404 so project ids cannot be probed.
+      status: 404
+      code: PROJECT_NOT_FOUND
+      message: Project not found
+
+  project:update:
+    description: Only the project owner may update project details.
+    rule: actor_is_project_owner
+
+  project:delete:
+    description: Only the project owner may delete a project.
+    rule: actor_is_project_owner
+
+  project:manage_members:
+    description: Only the project owner may add or remove members.
+    rule: actor_is_project_owner
+
+  task:view:
+    description: Project members can view the project's tasks.
+    rule: actor_is_project_member
+    deny:
+      status: 404
+      code: TASK_NOT_FOUND
+      message: Task not found
+
+  task:create:
+    description: Only project members may create tasks.
+    rule: actor_is_project_member
+
+  task:update:
+    description: >-
+      A task may be updated by its creator or its assignee, provided they are
+      still a member of the project.
+    rule:
+      all:
+        - actor_is_project_member
+        - any:
+            - actor_is_task_creator
+            - actor_is_task_assignee
+    deny:
+      message: Only the task's creator or assignee can update it
+
+  task:delete:
+    description: A task may only be deleted if it is in Todo and the user is the project owner.
+    rule:
+      all:
+        - actor_is_project_owner
+        - task_status_is_todo
+
+  task:complete:
+    description: >-
+      A task may only be marked Completed once it has an assignee and all required
+      information. Checked against the task as it would look after the update.
+    rule:
+      all:
+        - task_has_assignee
+        - task_required_fields_complete
+    deny:
+      # The user is allowed to act; the task's data is what is missing.
+      status: 422
+      code: TASK_NOT_COMPLETABLE

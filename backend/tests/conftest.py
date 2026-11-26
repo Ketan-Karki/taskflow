@@ -2,7 +2,8 @@
 
 API tests run against a real PostgreSQL database (TEST_DATABASE_URL) migrated with
 Alembic, so constraints, enums and query scoping are exercised exactly as in
-production. Tables are truncated between tests.
+production. Tables are truncated after each API test.
+Unit tests need no database.
 """
 
 import os
@@ -28,7 +29,7 @@ from app.db.session import engine  # noqa: E402
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def migrated_database() -> Iterator[None]:
     cfg = Config(str(BACKEND_DIR / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND_DIR / "alembic"))
@@ -38,18 +39,16 @@ def migrated_database() -> Iterator[None]:
     yield
 
 
-@pytest.fixture(autouse=True)
-def clean_tables(request: pytest.FixtureRequest) -> Iterator[None]:
+@pytest.fixture
+def clean_tables(migrated_database: None) -> Iterator[None]:
     yield
-    if "unit" in request.node.nodeid.split("/"):
-        return
     tables = ", ".join(t.name for t in Base.metadata.sorted_tables)
     with engine.begin() as conn:
         conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
 
 
 @pytest.fixture
-def client() -> Iterator[TestClient]:
+def client(clean_tables: None) -> Iterator[TestClient]:
     from app.main import app
 
     with TestClient(app) as test_client:
