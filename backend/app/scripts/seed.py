@@ -13,7 +13,7 @@ from sqlalchemy import select
 from app.core.logging import configure_logging
 from app.core.security import hash_password
 from app.db.session import SessionLocal
-from app.models import Project, ProjectMember, Task, TaskPriority, TaskStatus, User
+from app.models import Activity, Project, ProjectMember, Task, TaskPriority, TaskStatus, User
 
 DEMO_PASSWORD = "Password123"
 logger = logging.getLogger("app.seed")
@@ -53,6 +53,24 @@ def seed() -> None:
         ]
         db.add_all([website, mobile])
         db.flush()
+        for project, owner, others in ((website, alice, (bob, carol)), (mobile, bob, (carol,))):
+            db.add(
+                Activity(
+                    project_id=project.id,
+                    actor_id=owner.id,
+                    verb="project.created",
+                    payload={"name": project.name},
+                )
+            )
+            for other in others:
+                db.add(
+                    Activity(
+                        project_id=project.id,
+                        actor_id=owner.id,
+                        verb="member.added",
+                        payload={"user_id": other.id, "name": other.full_name},
+                    )
+                )
 
         today = date.today()
         tasks = [
@@ -109,17 +127,26 @@ def seed() -> None:
             ),
         ]
         for project, title, desc, status, priority, due, assignee, creator in tasks:
+            task = Task(
+                project_id=project.id,
+                title=title,
+                description=desc,
+                status=status,
+                priority=priority,
+                due_date=due,
+                assignee_id=assignee.id if assignee else None,
+                created_by_id=creator.id,
+                completed_at=datetime.now(UTC) if status == TaskStatus.COMPLETED else None,
+            )
+            db.add(task)
+            db.flush()
             db.add(
-                Task(
+                Activity(
                     project_id=project.id,
-                    title=title,
-                    description=desc,
-                    status=status,
-                    priority=priority,
-                    due_date=due,
-                    assignee_id=assignee.id if assignee else None,
-                    created_by_id=creator.id,
-                    completed_at=datetime.now(UTC) if status == TaskStatus.COMPLETED else None,
+                    task_id=task.id,
+                    actor_id=creator.id,
+                    verb="task.created",
+                    payload={"title": title},
                 )
             )
         db.commit()
