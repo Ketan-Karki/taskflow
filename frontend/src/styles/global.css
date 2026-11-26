@@ -138,7 +138,7 @@ h3 {
   color: var(--ink-on-brand);
 }
 .btn-primary:hover:not(:disabled) {
-  background: #a02249;
+  background: var(--burgundy-400);
 }
 .btn-primary:active:not(:disabled) {
   background: var(--burgundy-700);
@@ -148,7 +148,7 @@ h3 {
   color: var(--ink);
 }
 .btn-secondary:hover:not(:disabled) {
-  background: #2d202c;
+  background: var(--bg-raised-hover);
 }
 .btn-ghost {
   background: transparent;
@@ -537,8 +537,8 @@ h3 {
   overflow: hidden;
   border-left: 1px solid var(--line);
   background:
-    radial-gradient(ellipse at 70% 20%, #5e2a7833, transparent 60%),
-    radial-gradient(ellipse at 20% 90%, #8c1d4033, transparent 60%),
+    radial-gradient(ellipse at 70% 20%, var(--glow-a), transparent 60%),
+    radial-gradient(ellipse at 20% 90%, var(--glow-b), transparent 60%),
     var(--bg-canvas);
 }
 .cascade {
@@ -830,7 +830,7 @@ a.list-item:hover .list-item-title {
   display: grid;
   place-items: center;
   padding: var(--space-4);
-  background: #0c0709cc;
+  background: var(--overlay);
   backdrop-filter: blur(4px);
   animation: fade 120ms ease;
 }
@@ -942,4 +942,40 @@ a.list-item:hover .list-item-title {
   background: var(--line);
   border: 0;
   margin: var(--space-6) 0;
+}
+
+/* ---- Theme switcher --------------------------------------------------------- */
+.theme-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-raised);
+}
+.theme-switch button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.theme-switch button:hover {
+  color: var(--ink);
+}
+.theme-switch button[aria-checked="true"] {
+  background: var(--bg-surface);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.auth-theme {
+  position: absolute;
+  top: var(--space-6);
+  right: var(--space-6);
+  z-index: 2;
+}
+.auth-panel {
+  position: relative;
 }

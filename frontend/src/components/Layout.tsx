@@ -2,6 +2,7 @@ import { LogOut } from "lucide-react";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthContext";
+import { ThemeSwitcher } from "@/theme/ThemeSwitcher";
 
 import { Avatar, Spinner } from "./ui";
 
@@ -33,6 +34,7 @@ export function AppLayout() {
           <NavLink to="/my-tasks">My tasks</NavLink>
         </nav>
         <div className="topbar-right">
+          <ThemeSwitcher />
           <span className="caption hide-sm">{user.full_name}</span>
           <Avatar name={user.full_name} />
           <button className="icon-btn" onClick={() => void logout()} aria-label="Log out" title="Log out">

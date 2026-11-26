@@ -8,6 +8,7 @@ import { ApiError } from "@/api/client";
 import { useAuth } from "@/auth/AuthContext";
 import { Wordmark } from "@/components/Layout";
 import { Alert, Button, Field, Input, errorMessage } from "@/components/ui";
+import { ThemeSwitcher } from "@/theme/ThemeSwitcher";
 
 const SPECTRUM = ["#5a0f2e", "#8c1d40", "#a0336b", "#7f3a8f", "#5e2a78"];
 
@@ -15,6 +16,7 @@ function AuthShell({ eyebrow, title, lead, children }: { eyebrow: string; title:
   return (
     <div className="auth">
       <section className="auth-panel">
+        <ThemeSwitcher className="auth-theme" />
         <div className="auth-form stack" style={{ gap: "var(--space-8)" }}>
           <Wordmark />
           <div className="stack" style={{ gap: "var(--space-2)" }}>

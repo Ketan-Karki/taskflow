@@ -1,12 +1,19 @@
-/* Design tokens (Night theme). Components use these variables only. */
+/*
+ * Design tokens. Night (dark) is the default; Day (light) overrides the
+ * theme-dependent values. The active theme is set as data-theme on <html>
+ * by a small inline script in index.html (before first paint) and by
+ * ThemeProvider afterwards. Brand colours are the same in both themes.
+ */
 :root {
   color-scheme: dark;
 
   --bg-canvas: #0c0709;
   --bg-surface: #161015;
   --bg-raised: #221822;
+  --bg-raised-hover: #2d202c;
   --line: #2a1f28;
   --line-strong: #6e5c66;
+  --overlay: #0c0709cc;
 
   --ink: #f7eef2;
   --ink-muted: #a3929b;
@@ -15,6 +22,7 @@
 
   --burgundy-700: #5a0f2e;
   --burgundy-500: #8c1d40;
+  --burgundy-400: #a02249;
   --burgundy-300: #e0718f;
   --raspberry-500: #a0336b;
   --orchid-500: #7f3a8f;
@@ -45,4 +53,34 @@
 
   --shadow-glow: 0 0 0 1px #2a1f28, 0 12px 40px -12px #8c1d4066;
   --focus-ring: 0 0 0 2px #0c0709, 0 0 0 4px #e0718f;
+  --glow-a: #5e2a7833;
+  --glow-b: #8c1d4033;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-canvas: #fbf7f8;
+  --bg-surface: #ffffff;
+  --bg-raised: #f2eaee;
+  --bg-raised-hover: #eadfe5;
+  --line: #e6dbe0;
+  --line-strong: #8f7b86;
+  --overlay: #1d0c1466;
+
+  --ink: #1d0c14;
+  --ink-muted: #6e5862;
+  --ink-subtle: #8a7680;
+
+  --burgundy-300: #8c1d40;
+  --plum-300: #6b3388;
+
+  --signal-success: #1a7050;
+  --signal-warning: #8a5a00;
+  --signal-danger: #c22f3a;
+
+  --shadow-glow: 0 1px 2px #1d0c140f, 0 12px 32px -16px #5e2a7833;
+  --focus-ring: 0 0 0 2px #fbf7f8, 0 0 0 4px #8c1d40;
+  --glow-a: #5e2a781f;
+  --glow-b: #8c1d401a;
 }
