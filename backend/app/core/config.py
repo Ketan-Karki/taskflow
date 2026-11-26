@@ -1,9 +1,9 @@
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 APP_DIR = Path(__file__).resolve().parent.parent
 
@@ -29,14 +29,18 @@ class Settings(BaseSettings):
     refresh_cookie_name: str = "taskflow_refresh"
     cookie_secure: bool = False
 
-    cors_origins: list[str] = ["http://localhost:5173", "http://localhost:3000"]
+    # Comma-separated in the environment: "http://a.com,http://b.com"
+    cors_origins: Annotated[list[str], NoDecode] = [
+        "http://localhost:5173",
+        "http://localhost:3000",
+    ]
 
     policy_file: Path = APP_DIR / "authz" / "policies.yaml"
 
     @field_validator("cors_origins", mode="before")
     @classmethod
     def split_origins(cls, value: object) -> object:
-        if isinstance(value, str) and not value.startswith("["):
+        if isinstance(value, str):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
 
