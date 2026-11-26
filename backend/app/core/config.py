@@ -20,7 +20,7 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+psycopg://taskflow:taskflow@localhost:5432/taskflow"
 
-    jwt_secret: str = Field(default="change-me-in-production", min_length=16)
+    jwt_secret: str = Field(default="change-me-in-production-use-32-plus-chars", min_length=32)
     jwt_algorithm: str = "HS256"
     access_token_ttl_minutes: int = 15
     refresh_token_ttl_days: int = 7

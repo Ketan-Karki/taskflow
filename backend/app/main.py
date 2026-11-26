@@ -4,6 +4,7 @@ from sqlalchemy import text
 
 from app.api.errors import register_exception_handlers
 from app.api.middleware import RequestContextMiddleware
+from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.db.session import engine
@@ -32,6 +33,7 @@ def create_app() -> FastAPI:
         expose_headers=["X-Request-ID"],
     )
     register_exception_handlers(app)
+    app.include_router(api_router, prefix="/api/v1")
 
     @app.get("/api/health", tags=["health"])
     def health() -> dict[str, str]:
