@@ -37,5 +37,14 @@ services:
     ports:
       - "${API_PORT:-8000}:8000"
 
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-3000}:80"
+
 volumes:
   pgdata:
