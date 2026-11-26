@@ -24,3 +24,8 @@ HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=5 \
 
 ENTRYPOINT ["./docker-entrypoint.sh"]
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2", "--proxy-headers"]
+
+# Records which commit the image was built from (`make status` reads it).
+# Declared last so a new commit never invalidates the cached layers above.
+ARG GIT_SHA=unknown
+LABEL org.opencontainers.image.revision=$GIT_SHA

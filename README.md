@@ -3,8 +3,10 @@
 A small project management app in the spirit of Trello and Jira: projects, members, and tasks you move across a board. It is built with FastAPI, PostgreSQL and React. Authorization is **policy-based** rather than role-based: every "can this user do this?" question is answered by one policy engine, driven by a YAML file.
 
 ```bash
-docker compose up --build
+docker compose up --build    # or: make up
 ```
+
+To pull the latest `main` and restart on it later, run `make update`. `make status` shows the commit on GitHub, the commit checked out, and the commit each running container was built from, so you can see at a glance whether they match. `make` lists the other commands.
 
 Then open **http://localhost:3000** and sign in with a demo account:
 
