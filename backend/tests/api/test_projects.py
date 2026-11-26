@@ -69,6 +69,7 @@ def test_only_owner_updates_project(team):
 def test_only_owner_deletes_project(team):
     owner, member, _, project = team
     url = f"/api/v1/projects/{project['id']}"
+    owner.post(f"{url}/tasks", json={"title": "A task"})
 
     assert member.delete(url).status_code == 403
     assert owner.delete(url).status_code == 204
@@ -95,6 +96,20 @@ def test_member_management(team, make_user):
     owner_removal = owner.delete(f"{members_url}/{owner.id}")
     assert owner_removal.status_code == 422
     assert owner_removal.json()["error"]["code"] == "OWNER_REMOVAL"
+
+
+def test_removing_member_revokes_access_and_unassigns_tasks(team):
+    owner, member, _, project = team
+    pid = project["id"]
+    task = owner.post(
+        f"/api/v1/projects/{pid}/tasks", json={"title": "Fix", "assignee_id": member.id}
+    ).json()["data"]
+
+    assert owner.delete(f"/api/v1/projects/{pid}/members/{member.id}").status_code == 204
+
+    assert member.get(f"/api/v1/projects/{pid}").status_code == 404
+    assert member.get(f"/api/v1/tasks/{task['id']}").status_code == 404
+    assert owner.get(f"/api/v1/tasks/{task['id']}").json()["data"]["assignee"] is None
 
 
 def test_project_list_pagination_and_search(make_user):
