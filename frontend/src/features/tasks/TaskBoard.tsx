@@ -78,7 +78,8 @@ function DraggableCard({ task }: { task: Task }) {
   });
   const navigate = useNavigate();
   return (
-    <div ref={setNodeRef} {...attributes} {...listeners}>
+    // Read-only cards still open the task, so they must not be announced as disabled.
+    <div ref={setNodeRef} {...attributes} {...listeners} aria-disabled={undefined}>
       <TaskCardView
         task={task}
         className={`${isDragging ? "dragging" : ""} ${task.permissions.can_update ? "" : "locked"}`}
