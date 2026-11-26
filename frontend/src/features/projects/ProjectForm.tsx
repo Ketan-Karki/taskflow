@@ -1,0 +1,81 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+import { ApiError } from "@/api/client";
+import type { Project, ProjectStatus } from "@/api/types";
+import { Modal } from "@/components/Modal";
+import { Alert, Button, Field, Input, Select, Textarea, errorMessage } from "@/components/ui";
+
+const schema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(120, "Keep it under 120 characters"),
+  description: z.string().max(5000).optional(),
+  status: z.enum(["active", "archived"]),
+});
+export type ProjectFormValues = z.infer<typeof schema>;
+
+interface Props {
+  project?: Project;
+  onClose: () => void;
+  onSubmit: (values: { name: string; description: string | null; status: ProjectStatus }) => Promise<unknown>;
+}
+
+export function ProjectFormModal({ project, onClose, onSubmit }: Props) {
+  const [formError, setFormError] = useState<string | null>(null);
+  const { register, handleSubmit, formState, setError } = useForm<ProjectFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      name: project?.name ?? "",
+      description: project?.description ?? "",
+      status: project?.status ?? "active",
+    },
+  });
+
+  const submit = handleSubmit(async (values) => {
+    setFormError(null);
+    try {
+      await onSubmit({ name: values.name, description: values.description?.trim() || null, status: values.status });
+      onClose();
+    } catch (err) {
+      const fields = err instanceof ApiError ? err.fieldErrors : {};
+      if (Object.keys(fields).length) {
+        Object.entries(fields).forEach(([f, m]) => setError(f as "name", { message: m }));
+      } else {
+        setFormError(errorMessage(err));
+      }
+    }
+  });
+
+  return (
+    <Modal title={project ? "Edit project" : "New project"} onClose={onClose}>
+      <form className="form-grid" onSubmit={submit} noValidate>
+        {formError && <Alert>{formError}</Alert>}
+        <Field label="Name" error={formState.errors.name?.message}>
+          {(id, d) => <Input id={id} aria-describedby={d} invalid={!!formState.errors.name} placeholder="Website relaunch" {...register("name")} />}
+        </Field>
+        <Field label="Description" error={formState.errors.description?.message} help="Optional">
+          {(id, d) => <Textarea id={id} aria-describedby={d} rows={4} {...register("description")} />}
+        </Field>
+        {project && (
+          <Field label="Status">
+            {(id) => (
+              <Select id={id} {...register("status")}>
+                <option value="active">Active</option>
+                <option value="archived">Archived</option>
+              </Select>
+            )}
+          </Field>
+        )}
+        <div className="modal-actions">
+          <Button type="button" variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" loading={formState.isSubmitting}>
+            {project ? "Save changes" : "Create project"}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}

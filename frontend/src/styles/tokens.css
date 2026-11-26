@@ -1,0 +1,48 @@
+/* Design tokens (Night theme). Components use these variables only. */
+:root {
+  color-scheme: dark;
+
+  --bg-canvas: #0c0709;
+  --bg-surface: #161015;
+  --bg-raised: #221822;
+  --line: #2a1f28;
+  --line-strong: #6e5c66;
+
+  --ink: #f7eef2;
+  --ink-muted: #a3929b;
+  --ink-subtle: #77666f;
+  --ink-on-brand: #ffffff;
+
+  --burgundy-700: #5a0f2e;
+  --burgundy-500: #8c1d40;
+  --burgundy-300: #e0718f;
+  --raspberry-500: #a0336b;
+  --orchid-500: #7f3a8f;
+  --plum-500: #5e2a78;
+  --plum-300: #c49ad8;
+
+  --signal-success: #4cc79a;
+  --signal-warning: #f2b84b;
+  --signal-danger: #ff6b6b;
+
+  --font-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Azeret Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-24: 96px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 40px;
+
+  --shadow-glow: 0 0 0 1px #2a1f28, 0 12px 40px -12px #8c1d4066;
+  --focus-ring: 0 0 0 2px #0c0709, 0 0 0 4px #e0718f;
+}
