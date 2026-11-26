@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 import pytest
 
 COMPLETE_FIELDS = {"description": "All the details", "due_date": "2030-01-01"}
@@ -177,3 +179,27 @@ def test_cross_project_task_list_is_scoped(board, make_user):
 
     assert [t["title"] for t in alice.get("/api/v1/tasks").json()["data"]] == ["Board task"]
     assert alice.get("/api/v1/tasks", params={"project_id": other_pid}).status_code == 404
+
+
+def test_dashboard_stats(board):
+    owner, alice, bob, _, pid = board
+    yesterday = (date.today() - timedelta(days=1)).isoformat()
+    create(alice, pid, assignee_id=bob.id, due_date=yesterday)
+    create(alice, pid, status="in_progress", assignee_id=bob.id)
+    create(alice, pid, status="completed", assignee_id=bob.id, **COMPLETE_FIELDS)
+    archived = owner.post("/api/v1/projects", json={"name": "Old"}).json()["data"]["id"]
+    owner.patch(f"/api/v1/projects/{archived}", json={"status": "archived"})
+
+    stats = owner.get("/api/v1/dashboard/stats").json()["data"]
+    assert stats == {
+        "total_projects": 2,
+        "active_projects": 1,
+        "total_tasks": 3,
+        "completed_tasks": 1,
+        "pending_tasks": 2,
+        "todo_tasks": 1,
+        "in_progress_tasks": 1,
+        "overdue_tasks": 1,
+        "my_open_tasks": 0,
+    }
+    assert bob.get("/api/v1/dashboard/stats").json()["data"]["my_open_tasks"] == 2
