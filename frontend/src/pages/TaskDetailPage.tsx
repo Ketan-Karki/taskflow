@@ -104,7 +104,7 @@ function TaskView({ task }: { task: Task }) {
                 )}
               </div>
             </div>
-            <div className="group group-pad">
+            <div className="panel panel-pad">
               {task.description ? (
                 <p className="description">{task.description}</p>
               ) : (
@@ -119,7 +119,7 @@ function TaskView({ task }: { task: Task }) {
           </section>
 
           <aside className="inspector">
-            <div className="group">
+            <div className="panel">
               <dl className="props">
                 <div className="props-row">
                   <dt>Status</dt>

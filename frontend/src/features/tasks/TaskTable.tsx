@@ -6,7 +6,7 @@ import { Avatar, DueDate, Priority, StatusLabel } from "@/components/ui";
 export function TaskTable({ tasks, showProject = false }: { tasks: Task[]; showProject?: boolean }) {
   const navigate = useNavigate();
   return (
-    <div className="group" style={{ overflowX: "auto" }}>
+    <div className="panel" style={{ overflowX: "auto" }}>
       <table className="table">
         <thead>
           <tr>

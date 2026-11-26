@@ -17,6 +17,7 @@ import {
 } from "@/api/queries";
 import { STATUS_LABELS, type Activity, type Member, type Project, type TaskStatus } from "@/api/types";
 import { useAuth } from "@/auth/AuthContext";
+import { SegmentedControl } from "@/components/SegmentedControl";
 import { Toolbar } from "@/components/Layout";
 import { ConfirmDialog } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
@@ -112,14 +113,16 @@ function ProjectView({ project }: { project: Project }) {
         }
         title={project.name}
       >
-        <div className="segmented hide-sm" role="group" aria-label="View">
-          <button aria-pressed={view === "board"} onClick={() => setView("board")} aria-label="Board view" title="Board">
-            <Columns3 size={15} />
-          </button>
-          <button aria-pressed={view === "list"} onClick={() => setView("list")} aria-label="List view" title="List">
-            <List size={15} />
-          </button>
-        </div>
+        <SegmentedControl
+          aria-label="View"
+          className="hide-sm"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "board", label: "Board view", icon: <Columns3 size={15} />, iconOnly: true },
+            { value: "list", label: "List view", icon: <List size={15} />, iconOnly: true },
+          ]}
+        />
         {project.permissions.can_update && (
           <button className="icon-btn" onClick={() => setModal("edit")} aria-label="Edit project" title="Edit project">
             <Pencil size={16} />
@@ -140,7 +143,7 @@ function ProjectView({ project }: { project: Project }) {
       <main className="page">
         <div className="page-head">
           <div className="page-head-text">
-            <h1 className="large-title" style={{ color: "var(--accent)" }}>
+            <h1 className="large-title" style={{ color: "var(--tint)" }}>
               {project.name}
             </h1>
             {project.description && <p>{project.description}</p>}
@@ -298,9 +301,9 @@ function MembersPanel({ project, members, loading }: { project: Project; members
         </h2>
         <span className="footnote secondary">{members?.length ?? project.member_count}</span>
       </div>
-      <div className="group">
+      <div className="panel">
         {loading ? (
-          <div className="group-pad stack">
+          <div className="panel-pad stack">
             <Skeleton height={28} count={3} />
           </div>
         ) : (
@@ -407,15 +410,15 @@ function ActivityPanel({ projectId }: { projectId: number }) {
           Activity
         </h2>
       </div>
-      <div className="group">
+      <div className="panel">
         {activity.isLoading ? (
-          <div className="group-pad stack">
+          <div className="panel-pad stack">
             <Skeleton height={24} count={4} />
           </div>
         ) : activity.isError ? (
-          <p className="group-pad secondary">Activity didn't load.</p>
+          <p className="panel-pad secondary">Activity didn't load.</p>
         ) : activity.data!.data.length === 0 ? (
-          <p className="group-pad secondary">No activity yet.</p>
+          <p className="panel-pad secondary">No activity yet.</p>
         ) : (
           <ol className="timeline">
             {activity.data!.data.map((a) => (

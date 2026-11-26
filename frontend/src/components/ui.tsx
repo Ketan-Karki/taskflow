@@ -183,16 +183,16 @@ export function ProgressRing({ value, size = 22, stroke = 3 }: { value: number; 
   const pct = Math.max(0, Math.min(1, value));
   return (
     <svg
-      className={`ring ${pct >= 1 ? "done" : ""}`}
+      className={`progress-ring ${pct >= 1 ? "done" : ""}`}
       width={size}
       height={size}
       viewBox={`0 0 ${size} ${size}`}
       role="img"
       aria-label={`${Math.round(pct * 100)}% complete`}
     >
-      <circle className="ring-track" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} />
+      <circle className="progress-ring-track" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} />
       <circle
-        className="ring-value"
+        className="progress-ring-value"
         cx={size / 2}
         cy={size / 2}
         r={r}

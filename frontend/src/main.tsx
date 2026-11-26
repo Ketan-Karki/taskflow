@@ -1,4 +1,5 @@
 import "@fontsource-variable/archivo/wdth.css";
+import "./styles/tailwind.css";
 import "./styles/global.css";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

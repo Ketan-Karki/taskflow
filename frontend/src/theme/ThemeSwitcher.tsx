@@ -1,28 +1,24 @@
+import { Monitor, Moon, Sun } from "lucide-react";
+
+import { SegmentedControl } from "@/components/SegmentedControl";
+
 import { useTheme, type ThemePreference } from "./ThemeProvider";
 
-const OPTIONS: { value: ThemePreference; label: string }[] = [
-  { value: "system", label: "Auto" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-];
-
-/** macOS-style Appearance control: Auto follows the system setting. */
-export function ThemeSwitcher({ full = false, className = "" }: { full?: boolean; className?: string }) {
+/** Appearance control. Auto follows the operating system setting. */
+export function ThemeSwitcher({ compact = false, className }: { compact?: boolean; className?: string }) {
   const { preference, setPreference } = useTheme();
   return (
-    <div className={`segmented ${full ? "full" : ""} ${className}`} role="radiogroup" aria-label="Appearance">
-      {OPTIONS.map(({ value, label }) => (
-        <button
-          key={value}
-          type="button"
-          role="radio"
-          aria-checked={preference === value}
-          aria-label={value === "system" ? "Auto (match system appearance)" : `${label} appearance`}
-          onClick={() => setPreference(value)}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+    <SegmentedControl<ThemePreference>
+      aria-label="Appearance"
+      value={preference}
+      onChange={setPreference}
+      size={compact ? "sm" : "md"}
+      className={className}
+      options={[
+        { value: "system", label: compact ? "Match system" : "Auto", icon: <Monitor size={14} />, iconOnly: compact },
+        { value: "light", label: "Light", icon: <Sun size={14} />, iconOnly: compact },
+        { value: "dark", label: "Dark", icon: <Moon size={14} />, iconOnly: compact },
+      ]}
+    />
   );
 }

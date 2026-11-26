@@ -92,7 +92,7 @@ export function ProjectsPage() {
           )
         ) : (
           <>
-            <div className="group list">
+            <div className="panel list">
               {query.data!.data.map((p) => {
                 const { total, completed } = p.task_counts;
                 return (

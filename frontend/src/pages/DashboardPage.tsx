@@ -106,9 +106,9 @@ export function DashboardPage() {
               </h2>
               <Link to="/my-tasks">Show all</Link>
             </div>
-            <div className="group">
+            <div className="panel">
               {myTasks.isLoading ? (
-                <div className="group-pad stack">
+                <div className="panel-pad stack">
                   <Skeleton height={20} count={4} />
                 </div>
               ) : myTasks.isError ? (
@@ -142,9 +142,9 @@ export function DashboardPage() {
               </h2>
               <Link to="/projects">Show all</Link>
             </div>
-            <div className="group">
+            <div className="panel">
               {projects.isLoading ? (
-                <div className="group-pad stack">
+                <div className="panel-pad stack">
                   <Skeleton height={20} count={4} />
                 </div>
               ) : projects.isError ? (

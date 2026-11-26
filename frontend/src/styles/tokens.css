@@ -48,9 +48,9 @@
   --primary-bg: var(--olive-black);
   --primary-bg-hover: var(--olive-800);
   --primary-fg: #f3f4ea;
-  --accent: var(--olive-600); /* links, selection, focus */
-  --accent-hover: var(--olive-700);
-  --accent-soft: rgba(79, 90, 53, 0.12);
+  --tint: var(--olive-600); /* links, selection, focus */
+  --tint-hover: var(--olive-700);
+  --tint-soft: rgba(79, 90, 53, 0.12);
   --label-on-accent: #f3f4ea;
 
   /* Earth pigments for state (graphics) and their text-safe variants */
@@ -114,9 +114,9 @@
   --primary-bg: var(--lichen);
   --primary-bg-hover: #c8d282;
   --primary-fg: var(--olive-black);
-  --accent: var(--lichen);
-  --accent-hover: #c8d282;
-  --accent-soft: rgba(185, 196, 108, 0.16);
+  --tint: var(--lichen);
+  --tint-hover: #c8d282;
+  --tint-soft: rgba(185, 196, 108, 0.16);
   --label-on-accent: var(--olive-black);
 
   --stone: #8f9384;
