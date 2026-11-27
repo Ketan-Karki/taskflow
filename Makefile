@@ -25,7 +25,12 @@ sync: ## Make this checkout match origin/main exactly (refuses if you have local
 	@echo "Checked out $$(git log --oneline -1)"
 
 up: ## Build images from the current checkout and (re)start the stack
-	$(COMPOSE) up --build --detach --remove-orphans
+	@# A dropped connection to Docker's builder ("rpc error ... EOF") is usually
+	@# transient, so retry once before giving up.
+	@$(COMPOSE) up --build --detach --remove-orphans || { \
+		echo "Build failed; retrying once in 5s..."; sleep 5; \
+		$(COMPOSE) up --build --detach --remove-orphans || { \
+			echo "Still failing. Restart Docker Desktop, then run: make up"; exit 1; }; }
 	@$(MAKE) --no-print-directory status
 
 down: ## Stop the stack (data is kept)
