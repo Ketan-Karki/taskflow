@@ -1,9 +1,10 @@
 import { Check, CheckCircle2, FolderClosed, Folders, LayoutGrid, LogOut, PanelLeft, Pin, PinOff } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Button as AriaButton, Dialog, DialogTrigger, Popover } from "react-aria-components";
+import { motion, useReducedMotion } from "motion/react";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
 
-import { useProjects } from "@/api/queries";
+import { useIntentPrefetch, useProjects } from "@/api/queries";
 import { useAuth } from "@/auth/AuthContext";
 import {
   Sidebar,
@@ -22,6 +23,7 @@ import {
 } from "@/components/shadcn/sidebar";
 import { ThemeSwitcher } from "@/theme/ThemeSwitcher";
 
+import { PageTransition } from "./PageTransition";
 import { Avatar, Spinner } from "./ui";
 
 const PIN_KEY = "taskflow-sidebar-pinned";
@@ -76,13 +78,17 @@ export function AppLayout() {
       <AppSidebar pinned={pinned} onPinnedChange={changePinned} onPeek={setPeeking} />
       <SidebarInset className="content">
         <CloseOnNavigate />
-        <Outlet />
+        <PageTransition>
+          <Outlet />
+        </PageTransition>
       </SidebarInset>
     </SidebarProvider>
   );
 }
 
+/** Per-route side effects that need the router and sidebar context. */
 function CloseOnNavigate() {
+  useIntentPrefetch();
   const { setOpenMobile } = useSidebar();
   const { pathname } = useLocation();
   useEffect(() => setOpenMobile(false), [pathname, setOpenMobile]);
@@ -207,10 +213,19 @@ function NavItem({
 }) {
   const { pathname } = useLocation();
   const active = end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`);
+  const reduceMotion = useReducedMotion();
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild isActive={active} tooltip={label}>
         <NavLink to={to} end={end}>
+          {active && (
+            <motion.span
+              layoutId="nav-marker"
+              className="nav-marker"
+              transition={reduceMotion ? { duration: 0 } : { type: "spring", bounce: 0.15, duration: 0.35 }}
+              aria-hidden
+            />
+          )}
           {icon}
           <span>{label}</span>
         </NavLink>
@@ -287,5 +302,9 @@ export function GuestLayout() {
     const from = (location.state as { from?: string } | null)?.from ?? "/";
     return <Navigate to={from} replace />;
   }
-  return <Outlet />;
+  return (
+    <PageTransition>
+      <Outlet />
+    </PageTransition>
+  );
 }

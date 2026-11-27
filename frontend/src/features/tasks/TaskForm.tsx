@@ -1,11 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { ApiError } from "@/api/client";
 import { PRIORITIES, PRIORITY_LABELS, STATUSES, STATUS_LABELS, type Member, type Task, type TaskInput } from "@/api/types";
-import { Modal } from "@/components/Modal";
+import { Modal, type ModalHandle } from "@/components/Modal";
 import { DatePicker } from "@/components/DatePicker";
 import { Select } from "@/components/Select";
 import { Alert, Avatar, Button, Field, Input, PriorityMeter, Textarea, errorMessage } from "@/components/ui";
@@ -47,6 +47,7 @@ interface Props {
 
 export function TaskFormModal({ task, members, onClose, onSubmit }: Props) {
   const [formError, setFormError] = useState<string | null>(null);
+  const modal = useRef<ModalHandle>(null);
   const { register, handleSubmit, formState, setError, control } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -71,7 +72,7 @@ export function TaskFormModal({ task, members, onClose, onSubmit }: Props) {
         due_date: v.due_date || null,
         assignee_id: v.assignee_id ? Number(v.assignee_id) : null,
       });
-      onClose();
+      modal.current?.close();
     } catch (err) {
       const fields = err instanceof ApiError ? err.fieldErrors : {};
       const mapped = Object.entries(fields).filter(([f]) => FIELD_FROM_API[f]);
@@ -86,7 +87,7 @@ export function TaskFormModal({ task, members, onClose, onSubmit }: Props) {
   });
 
   return (
-    <Modal title={task ? "Edit task" : "New task"} onClose={onClose}>
+    <Modal title={task ? "Edit task" : "New task"} onClose={onClose} handle={modal}>
       <form className="form-grid" onSubmit={submit} noValidate>
         {formError && <Alert>{formError}</Alert>}
         <div className="form-group">
@@ -185,7 +186,7 @@ export function TaskFormModal({ task, members, onClose, onSubmit }: Props) {
           </Field>
         </div>
         <div className="modal-actions">
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="secondary" onClick={() => modal.current?.close()}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" loading={formState.isSubmitting}>

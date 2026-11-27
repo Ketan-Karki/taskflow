@@ -313,20 +313,29 @@ html.theme-transition * {
   background: var(--side-hover);
 }
 [data-sidebar="sidebar"] [data-sidebar="menu-button"][data-active="true"] {
-  background: var(--side-active);
+  background: transparent;
   font-weight: 600;
 }
 [data-sidebar="sidebar"] [data-sidebar="menu-button"][data-active="true"] svg {
   color: var(--lichen);
 }
-/* Lichen marker on the current item: the app's one loud accent. Drawn on the
-   list item because the button clips its own overflow. */
-[data-sidebar="sidebar"] [data-sidebar="menu-item"]:has(> [data-active="true"])::before {
+[data-sidebar="sidebar"] [data-sidebar="menu-button"] > :not(.nav-marker) {
+  position: relative;
+}
+/* The current-page pill slides between items (motion layoutId); its lichen
+   edge is the app's one loud accent. */
+.nav-marker {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: var(--side-active);
+}
+.nav-marker::before {
   content: "";
   position: absolute;
-  left: -8px;
-  top: 8px;
-  bottom: 8px;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
   width: 3px;
   border-radius: 0 2px 2px 0;
   background: var(--lichen);
@@ -527,6 +536,11 @@ html.theme-transition * {
 }
 .list-row.has-leading + .list-row.has-leading::before {
   left: 48px;
+}
+a.list-row,
+button.list-row,
+.table tbody td {
+  transition: background-color 120ms ease;
 }
 a.list-row:hover,
 button.list-row:hover {
@@ -1546,7 +1560,6 @@ a.tile:active {
   box-shadow: var(--shadow-float);
   font-size: 13px;
   line-height: 17px;
-  animation: toast-in 260ms var(--ease-out);
 }
 .toast-success > svg:first-child {
   color: var(--moss);
@@ -1758,5 +1771,112 @@ a.tile:active {
   :root[data-theme="dark"] {
     --separator: rgba(255, 255, 255, 0.35);
     --label-secondary: #d1d1d6;
+  }
+}
+
+/* ============================================================================
+   Motion: route transitions (React <ViewTransition>), content reveal
+   ========================================================================== */
+
+:root {
+  --vt-exit: 140ms;
+  --vt-enter: 260ms;
+}
+/* Keep the sidebar and everything outside the page live during navigation;
+   only the page itself animates. */
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.page) {
+  animation-duration: var(--vt-enter);
+}
+::view-transition-old(.page) {
+  animation: page-out var(--vt-exit) cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(.page) {
+  animation: page-in var(--vt-enter) var(--ease-out) 60ms both;
+}
+html[data-nav="forward"]::view-transition-old(.page) {
+  --page-shift: -14px, 0;
+}
+html[data-nav="forward"]::view-transition-new(.page) {
+  --page-shift: 22px, 0;
+}
+html[data-nav="back"]::view-transition-old(.page) {
+  --page-shift: 14px, 0;
+}
+html[data-nav="back"]::view-transition-new(.page) {
+  --page-shift: -22px, 0;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    translate: var(--page-shift, 0, -4px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: var(--page-shift, 0, 8px);
+  }
+}
+
+/* Content that replaces a skeleton settles in instead of popping. Skipped
+   while a route transition is already animating the page. */
+.list,
+.board,
+.table,
+.timeline,
+.state,
+.tiles > .tile {
+  animation: reveal 280ms var(--ease-out) both;
+}
+/* The overview tiles arrive as one short cascade. */
+.tiles > .tile:nth-child(2) { animation-delay: 30ms; }
+.tiles > .tile:nth-child(3) { animation-delay: 60ms; }
+.tiles > .tile:nth-child(4) { animation-delay: 90ms; }
+.tiles > .tile:nth-child(5) { animation-delay: 120ms; }
+.tiles > .tile:nth-child(6) { animation-delay: 150ms; }
+html:active-view-transition :is(.list, .board, .table, .timeline, .state, .tiles > .tile) {
+  animation: none;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* Dialogs leave the way they came. */
+.modal-backdrop[data-closing] {
+  animation: fade-out 150ms ease-in forwards;
+}
+.modal-backdrop[data-closing] .modal {
+  animation: sheet-out 150ms ease-in forwards;
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sheet-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
   }
 }

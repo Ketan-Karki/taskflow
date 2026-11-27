@@ -10,6 +10,7 @@ import {
   ErrorState,
   Priority,
   ProgressRing,
+  CountUp,
   Skeleton,
   StatusDot,
 } from "@/components/ui";
@@ -30,7 +31,9 @@ function Tile({ to, icon: Icon, color, label, count, note }: TileProps) {
       <span className="tile-icon" style={{ background: color }}>
         <Icon size={16} strokeWidth={2.4} />
       </span>
-      <span className="tile-count">{count}</span>
+      <span className="tile-count">
+        <CountUp value={count} />
+      </span>
       <span className="tile-label">
         {label}
         {note && <small>{note}</small>}

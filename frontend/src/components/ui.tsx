@@ -1,7 +1,10 @@
 import { CalendarDays, CircleAlert, RotateCw, type LucideIcon } from "lucide-react";
+import { animate, useReducedMotion } from "motion/react";
 import {
   forwardRef,
+  useEffect,
   useId,
+  useRef,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
@@ -347,4 +350,36 @@ export function timeAgo(value: string): string {
     if (seconds >= size) return `${Math.floor(seconds / size)}${label} ago`;
   }
   return "Just now";
+}
+
+/**
+ * A number that counts up to its value when it appears, and eases between
+ * values when it changes. Reduced-motion users get the value straight away;
+ * the surrounding element carries the accessible label.
+ */
+export function CountUp({ value }: { value: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (reduceMotion) {
+      node.textContent = String(value);
+      return;
+    }
+    const from = Number(node.textContent) || 0;
+    const controls = animate(from, value, {
+      duration: Math.min(0.9, 0.35 + value * 0.02),
+      ease: [0.2, 0.8, 0.2, 1],
+      onUpdate: (v) => (node.textContent = String(Math.round(v))),
+    });
+    return () => controls.stop();
+  }, [value, reduceMotion]);
+
+  return (
+    <span ref={ref} aria-hidden>
+      {reduceMotion ? value : 0}
+    </span>
+  );
 }

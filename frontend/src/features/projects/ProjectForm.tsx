@@ -1,11 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { ApiError } from "@/api/client";
 import type { Project, ProjectStatus } from "@/api/types";
-import { Modal } from "@/components/Modal";
+import { Modal, type ModalHandle } from "@/components/Modal";
 import { Select } from "@/components/Select";
 import { Alert, Button, Field, Input, Textarea, errorMessage } from "@/components/ui";
 
@@ -24,6 +24,7 @@ interface Props {
 
 export function ProjectFormModal({ project, onClose, onSubmit }: Props) {
   const [formError, setFormError] = useState<string | null>(null);
+  const modal = useRef<ModalHandle>(null);
   const { register, handleSubmit, formState, setError, control } = useForm<ProjectFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -37,7 +38,7 @@ export function ProjectFormModal({ project, onClose, onSubmit }: Props) {
     setFormError(null);
     try {
       await onSubmit({ name: values.name, description: values.description?.trim() || null, status: values.status });
-      onClose();
+      modal.current?.close();
     } catch (err) {
       const fields = err instanceof ApiError ? err.fieldErrors : {};
       if (Object.keys(fields).length) {
@@ -49,7 +50,7 @@ export function ProjectFormModal({ project, onClose, onSubmit }: Props) {
   });
 
   return (
-    <Modal title={project ? "Edit project" : "New project"} onClose={onClose}>
+    <Modal title={project ? "Edit project" : "New project"} onClose={onClose} handle={modal}>
       <form className="form-grid" onSubmit={submit} noValidate>
         {formError && <Alert>{formError}</Alert>}
         <div className="form-group">
@@ -83,7 +84,7 @@ export function ProjectFormModal({ project, onClose, onSubmit }: Props) {
         )}
         </div>
         <div className="modal-actions">
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="secondary" onClick={() => modal.current?.close()}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" loading={formState.isSubmitting}>

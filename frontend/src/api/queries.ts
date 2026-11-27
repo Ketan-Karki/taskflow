@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 
 import { dashboardApi, projectsApi, tasksApi } from "./endpoints";
 import type { Page, Project, ProjectStatus, Task, TaskInput, TaskQuery } from "./types";
@@ -14,6 +15,37 @@ export const keys = {
 };
 
 /* ---- Queries ----------------------------------------------------------------- */
+
+/**
+ * Starts loading a project or task as soon as the pointer rests on (or focus
+ * reaches) a link to it, so the detail page usually opens with its data
+ * already cached and the route transition shows real content, not a spinner.
+ * One delegated listener covers every link in the app.
+ */
+export function useIntentPrefetch() {
+  const qc = useQueryClient();
+  useEffect(() => {
+    const onIntent = (event: Event) => {
+      const link = (event.target as Element | null)?.closest?.("a[href]");
+      const href = link?.getAttribute("href") ?? "";
+      const project = /^\/projects\/(\d+)$/.exec(href);
+      const task = /^\/tasks\/(\d+)$/.exec(href);
+      if (project) {
+        const id = Number(project[1]);
+        void qc.prefetchQuery({ queryKey: keys.project(id), queryFn: () => projectsApi.get(id) });
+      } else if (task) {
+        const id = Number(task[1]);
+        void qc.prefetchQuery({ queryKey: keys.task(id), queryFn: () => tasksApi.get(id) });
+      }
+    };
+    document.addEventListener("pointerover", onIntent, { passive: true });
+    document.addEventListener("focusin", onIntent);
+    return () => {
+      document.removeEventListener("pointerover", onIntent);
+      document.removeEventListener("focusin", onIntent);
+    };
+  }, [qc]);
+}
 
 export const useDashboard = () => useQuery({ queryKey: keys.dashboard, queryFn: dashboardApi.stats });
 
