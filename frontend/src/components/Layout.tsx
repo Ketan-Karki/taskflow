@@ -70,6 +70,10 @@ export function AppLayout() {
     }
   }, []);
 
+  // Picking a destination from a peeking sidebar puts it away, alongside the
+  // page transition, rather than leaving it over the new page.
+  useEffect(() => setPeeking(false), [location.pathname]);
+
   if (bootstrapping) return <Spinner label="Restoring session" />;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
 

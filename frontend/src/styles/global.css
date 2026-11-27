@@ -1880,3 +1880,20 @@ html:active-view-transition :is(.list, .board, .table, .timeline, .state, .tiles
     transform: translateY(-4px) scale(0.98);
   }
 }
+
+/* The sidebar is its own transition layer, pinned above the page snapshots,
+   so a page sliding left passes beneath it instead of over it. The new image
+   is live, so the sliding current-page pill still animates. */
+[data-slot="sidebar-container"] {
+  view-transition-name: app-sidebar;
+}
+::view-transition-group(app-sidebar) {
+  z-index: 100;
+  animation: none;
+}
+::view-transition-old(app-sidebar) {
+  display: none;
+}
+::view-transition-new(app-sidebar) {
+  animation: none;
+}
