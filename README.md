@@ -2,6 +2,10 @@
 
 A small project management app in the spirit of Trello and Jira: projects, members, and tasks you move across a board. It is built with FastAPI, PostgreSQL and React. Authorization is **policy-based** rather than role-based: every "can this user do this?" question is answered by one policy engine, driven by a YAML file.
 
+**Live demo:** https://taskflow-ezjq.onrender.com (API docs at [/api/docs](https://taskflow-ezjq.onrender.com/api/docs)). It runs on Render's free tier, so after a quiet spell the first request can take up to a minute while the server wakes. The demo accounts below work there too.
+
+To run it locally:
+
 ```bash
 docker compose up --build    # or: make up
 ```
