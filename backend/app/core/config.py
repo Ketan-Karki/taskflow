@@ -37,6 +37,21 @@ class Settings(BaseSettings):
 
     policy_file: Path = APP_DIR / "authz" / "policies.yaml"
 
+    # Set when one container serves both the built frontend and the API (the
+    # hosted demo). Docker Compose leaves it unset and nginx serves the SPA.
+    static_dir: Path | None = None
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def use_psycopg_driver(cls, value: object) -> object:
+        # Hosting providers hand out postgres:// or postgresql:// URLs, which
+        # SQLAlchemy would map to psycopg2; this app ships psycopg 3.
+        if isinstance(value, str):
+            for prefix in ("postgres://", "postgresql://"):
+                if value.startswith(prefix):
+                    return "postgresql+psycopg://" + value[len(prefix) :]
+        return value
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def split_origins(cls, value: object) -> object:

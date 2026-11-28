@@ -92,3 +92,5 @@ jobs:
       - uses: docker/setup-buildx-action@v3
       - name: Build images
         run: docker compose build
+      - name: Build the single-service demo image
+        run: docker build -f deploy/Dockerfile -t taskflow-demo .

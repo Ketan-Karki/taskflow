@@ -1,0 +1,10 @@
+# Context for deploy/Dockerfile (built from the repository root).
+.git
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.venv
+**/venv
+.env
